@@ -59,6 +59,10 @@ These are possible stockouts. M5 cannot confirm them.
 | `model_segments.csv` | Scores of the 3 fully tested versions and the 4-week average, overall and by segment |
 | `model_gap_check.csv` | Scores with and without weeks that look like gaps. Uses hindsight, for judging only |
 | `model_importance.csv` | Share of the error reduction credited to each feature, per week ahead, for the model trained at week 261 |
+| `model_comparison.csv` | Each other method, and the final model on exactly the same forecasts. The store and department rows score totals |
+| `bias_correction.csv` | Scores after each correction. `learned_from` is `others` (the other 5 windows) or `earlier` (earlier windows only, so origin 241 is not scored) |
+| `slow_seller_bias.csv` | Final model's bias for slow sellers in each window |
+| `range_methods.csv`, `range_segments.csv` | Share of results inside, below and above the likely range, its width as a share of units sold, and pinball loss. By method, and by segment for the chosen one |
 | `patterns_*.csv` | Sales pattern tables from `patterns.py`, training weeks only. Effects are shares, so 0.05 means 5% higher. `low` and `high` are 95% ranges |
 
 ## Model features (`src/demand_forecast/features.py`)
@@ -86,3 +90,16 @@ Built in memory for each origin (the last known week). Everything uses weeks up 
 | `target_price`, `target_price_change` | The target week's real price. Only for measuring what knowing it is worth |
 
 A **gap** is a run of zero weeks that looks like missing stock: 2 or more weeks in which at least 5 units would normally have sold. It is a guess, because M5 has no stock records.
+
+## Final forecasts (`final.forecast`, and `outputs/forecasts/final_validation.parquet`)
+
+| Column | Meaning |
+|---|---|
+| `origin`, `horizon`, `week` | Last known week, weeks ahead, and the week being forecast |
+| `demand_type` | steady, medium, slow or new, judged at each origin. Older tables judge it once, at origin 241, so their segment scores differ a little |
+| `forecast` | Expected units, the average of 3 models |
+| `low`, `middle`, `high` | 10%, 50% and 90% points, in whole units |
+| `variation`, `unsteady` | Spread of the last 26 weeks over their average, and its group |
+| `size` | Forecast size group |
+
+`config/frozen_model.json` holds the frozen version: features, seeds, settings, package versions, correction and range tables.

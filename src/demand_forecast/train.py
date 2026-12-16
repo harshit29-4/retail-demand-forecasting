@@ -10,7 +10,7 @@ python -m demand_forecast.train report                    rewrite reports/model_
 import json
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import lightgbm as lgb
 import numpy as np
@@ -90,14 +90,14 @@ def settings() -> dict[str, Setting]:
 class FeatureStore:
     """Builds each origin's features once and keeps them. Each block is made from data cut at its own origin."""
 
-    def __init__(self, panel):
-        self.panel, self._origin, self._target = panel, {}, {}
+    def __init__(self, panel, future_price: bool = True):
+        self.panel, self._origin, self._target, self._future_price = panel, {}, {}, future_price
 
     def get(self, origin: int, horizon: int, rule: str) -> pd.DataFrame:
         if (origin, rule) not in self._origin:
             self._origin[origin, rule] = origin_features(self.panel, origin, rule)
         if (origin, horizon) not in self._target:
-            self._target[origin, horizon] = target_features(self.panel, origin, horizon, future_price=True)
+            self._target[origin, horizon] = target_features(self.panel, origin, horizon, future_price=self._future_price)
         return pd.concat([self._origin[origin, rule], self._target[origin, horizon]], axis=1)
 
 
@@ -113,22 +113,30 @@ def design(store: FeatureStore, s: Setting, origin: int, horizon: int) -> tuple[
     return x, scale
 
 
-def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, rounds: int = ROUNDS) -> lgb.Booster:
-    """Train on every earlier origin whose target week had already happened by `origin`."""
+def training_blocks(store: FeatureStore, s: Setting, origin: int, horizon: int, lines: np.ndarray | None = None):
+    """Inputs, sales, scale and weight, one block per earlier origin whose target week had already happened by `origin`."""
     sales = store.panel.sales
     gaps = None
     if s.drop_gaps:                      # judged with what is known at this origin
         gaps = gap_weeks(cut(store.panel, origin), origin, s.rule)
-    xs, ys, scales, weights = [], [], [], []
     for o in range(FIRST_ORIGIN, origin - horizon + 1):
         y = sales[:, o + horizon - 1]
         use = ~np.isnan(y) & ~np.isnan(sales[:, o - 1])              # on sale at both ends
         if gaps is not None:
             use &= ~gaps[:, o + horizon - 1]
+        if lines is not None:
+            use &= lines
         x, scale = design(store, s, o, horizon)
-        xs.append(x[use]), ys.append(y[use]), scales.append(scale[use])
-        weights.append(np.full(use.sum(), 0.5 ** ((origin - horizon - o) / s.half_life) if s.half_life else 1.0))
-    names = list(s.columns) + (["scale"] if s.scaled else [])
+        yield x[use], y[use], scale[use], np.full(use.sum(), 0.5 ** ((origin - horizon - o) / s.half_life) if s.half_life else 1.0)
+
+
+def input_names(s: Setting) -> list[str]:
+    return list(s.columns) + (["scale"] if s.scaled else [])
+
+
+def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, rounds: int = ROUNDS, lines: np.ndarray | None = None) -> lgb.Booster:
+    xs, ys, scales, weights = map(list, zip(*training_blocks(store, s, origin, horizon, lines)))
+    names = input_names(s)
     data = lgb.Dataset(np.concatenate(xs), np.concatenate(ys), feature_name=names,
                        categorical_feature=[c for c in CATEGORICAL if c in names],
                        weight=np.concatenate(weights) if s.half_life else None,
@@ -325,7 +333,11 @@ def main() -> None:
         r.to_parquet(FORECASTS / f"model_screen_{len(chosen)}.parquet", index=False)
     else:
         r = run("full", chosen, None, cfg["splits"]["validation_origins"])
-        r.to_parquet(FORECASTS / "model_validation.parquet", index=False)
+        path = FORECASTS / "model_validation.parquet"
+        if path.exists():                                             # keep versions scored in earlier runs
+            old = pd.read_parquet(path)
+            r = pd.concat([old[~old["model"].isin(r["model"].unique())], r], ignore_index=True)
+        r.to_parquet(path, index=False)
 
 
 if __name__ == "__main__":

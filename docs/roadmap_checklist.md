@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (102 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (114 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -189,21 +189,21 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Model Candidates
 
-- [ ] **Regularized regression:** Ridge
-- [ ] **Gradient-boosted trees:** LightGBM, the expected main candidate
-- [ ] **Random forest regression:** Sample of series
-- [ ] **Exponential smoothing:** Smooth series
-- [ ] **Seasonal autoregressive models:** Seasonal ARIMA on 30 department-store totals *(adapted)*
-- [ ] **Intermittent-demand methods:** Croston, SBA and TSB, against the zero-demand baseline
+- [x] **Regularized regression:** Ridge
+- [x] **Gradient-boosted trees:** LightGBM, the expected main candidate
+- [x] **Random forest regression:** Sample of series
+- [x] **Exponential smoothing:** Smooth series
+- [x] **Seasonal autoregressive models:** Seasonal ARIMA on 30 department-store totals *(adapted)*
+- [x] **Intermittent-demand methods:** Croston, SBA and TSB, against the zero-demand baseline
 
 ### Training Process
 
-- [ ] **Build reproducible pipelines:** One training script with fixed seeds
-- [ ] **Fit preprocessing on training data:** Refit at every origin
-- [ ] **Tune within chronological validation:** 6 validation windows only
-- [ ] **Track model configurations:** One row per run in experiments.csv
-- [ ] **Save fitted model artifacts:** models folder, named by run
-- [ ] **Record package versions:** Saved with each run
+- [x] **Build reproducible pipelines:** One training script with fixed seeds
+- [x] **Fit preprocessing on training data:** Refit at every origin
+- [x] **Tune within chronological validation:** 6 validation windows only
+- [x] **Track model configurations:** One row per run in experiments.csv
+- [x] **Save fitted model artifacts:** models folder, named by run
+- [x] **Record package versions:** Saved with each run
 
 ## Phase 11: Forecast Evaluation
 

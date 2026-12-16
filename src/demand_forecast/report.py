@@ -109,6 +109,26 @@ def model_chart(segments: pd.DataFrame, model: str, name: str):
     plt.close(fig)
 
 
+def comparison_chart(rows: list[tuple], name: str):
+    """Error of each method and of the final model on the same forecasts."""
+    fig, ax = plt.subplots(figsize=(9, 5.4))
+    for y, (label, other, ours) in enumerate(reversed(rows)):
+        ax.hlines(y, ours * 100, other * 100, color=GRAY, lw=2, zorder=1)
+        ax.scatter(other * 100, y, color=ORANGE, marker="s", s=64, zorder=2, label="The other method" if y == 0 else None)
+        ax.scatter(ours * 100, y, color=BLUE, s=70, zorder=2, label="Final model, same forecasts" if y == 0 else None)
+        ax.annotate(f"{ours:.1%}", (ours * 100, y), xytext=(-8, 0), textcoords="offset points", ha="right", va="center", fontsize=9)
+        ax.annotate(f"{other:.1%}", (other * 100, y), xytext=(8, 0), textcoords="offset points", va="center", fontsize=9)
+    ax.set_yticks(range(len(rows)), [r[0] for r in reversed(rows)])
+    ax.set_xlim(0, max(r[1] for r in rows) * 112)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.tick_params(length=0)
+    ax.xaxis.grid(True, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Error (WAPE, %). Lower is better")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncols=2)
+    _save(fig, name)
+
+
 def pct(x: float) -> str:
     return f"{x:.1%}"
 
