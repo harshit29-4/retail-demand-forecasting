@@ -61,7 +61,9 @@ def test_final_forecast_uses_the_frozen_settings_and_ignores_the_future(monkeypa
     frozen = final.load_frozen() | {"lightgbm": dict(train.PARAMS), "seeds": [42, 1]}
     weekly = make_weekly()
     changed = weekly.assign(units_sold=weekly["units_sold"].mask(weekly["week"] > 100, 400.0))
-    a, b = (final.forecast(w, 100, frozen) for w in (weekly, changed))
+    lines = len(weekly[weekly["week"] <= 100].drop_duplicates(["item_id", "store_id"]))
+    daily = np.random.default_rng(1).poisson(1, (lines, 700)).astype(np.float32)
+    a, b = (final.forecast(w, 100, frozen, daily=d) for w, d in ((weekly, daily), (changed, np.column_stack([daily, daily[:, :70] + 50]))))
     pd.testing.assert_frame_equal(a, b)
     assert sorted(a["week"].unique()) == [101, 102, 103, 104] and a[["forecast", "low", "middle", "high"]].notna().all().all()
     assert (a["low"] <= a["high"]).all() and (a["forecast"] >= 0).all()

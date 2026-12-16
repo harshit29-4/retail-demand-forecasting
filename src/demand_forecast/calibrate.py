@@ -23,7 +23,8 @@ SLOW_ONLY = "Slow sellers only (tried afterwards)"      # not in the rules, so i
 SIZE_EDGES = [0.5, 1, 2, 4, 7, 12, 20, 40, 80]
 RANGE_GROUPS = {"By demand type": ["horizon", "demand_type"], "By forecast size": ["horizon", "size"],
                 "By forecast size and unsteadiness": ["horizon", "size", "unsteady"]}
-SEEDS = [train.CHOSEN, "Scaled, seed 1", "Scaled, seed 2"]
+FINAL = "Daily sales, nearby stores, finer training"                   # replaced the Phase 7 version, see docs/error_reduction_rules.md
+SEEDS = [FINAL, f"{FINAL}, seed 1", f"{FINAL}, seed 2"]
 # Choices made by the rules in docs/phase10_rules.md
 FACTORS = "No correction"
 RANGE = "By forecast size and unsteadiness"
@@ -211,7 +212,7 @@ def main() -> None:
     # The frozen version learns its factors and range from all 6 validation windows
     factors = fit_factors(r, by)
     table = fit_range(add_groups(r.assign(forecast=apply_factors(r, factors))), RANGE_GROUPS[RANGE])
-    s = train.settings()[train.CHOSEN]
+    s = train.settings()[FINAL]
     versions = {m.__name__: m.__version__ for m in (train.lgb, np, pd)}
     FROZEN.write_text(json.dumps({
         "setting": s.name, "seeds": [train.settings()[n].seed for n in SEEDS], "features": list(s.columns), "gap_rule": s.rule,
@@ -245,10 +246,11 @@ def write_report() -> None:
                                     pct(t["above"]), "Forecasts": f"{int(t['forecasts']):,}"} for v, t in seg.loc["forecast_size"].iterrows()]))
     tune = md_table(pd.DataFrame([{"Version": n, "Error on 2 stores": f"{log.loc[('screen', n), 'wape']:.2%}"} for n in
                                   (train.CHOSEN, "Scaled, Tweedie power 1.1", "Scaled, Tweedie power 1.4", "Scaled, smaller trees")]))
+    old = backtest.score(load_average([train.CHOSEN, "Scaled, seed 1", "Scaled, seed 2"]).assign(model="old"), ["model"])["wape"].iloc[0]
     none, inside = b.loc[("others", "No correction")], seg.loc[("all", "all"), "inside"]
     (report.REPORTS / "model_final_version.md").write_text(f"""# The final model
 
-Phase 10. The model is now frozen, which means nothing about it may change before the final test. The rules for every choice below were written down first, in [docs/phase10_rules.md](../docs/phase10_rules.md). Scores cover weeks 242 to 265. The final test weeks (266 to 277) have not been used.
+Phase 10, updated on 17 December 2026 after a round of work to lower the error. The model is now frozen, which means nothing about it may change before the final test. The rules for every choice below were written down first, in [docs/phase10_rules.md](../docs/phase10_rules.md) and [docs/error_reduction_rules.md](../docs/error_reduction_rules.md). Scores cover weeks 242 to 265. The final test weeks (266 to 277) have not been used.
 
 **Error** (WAPE) is the total forecast error as a share of units sold. **Bias** shows whether forecasts run too low (minus) or too high (plus) overall.
 
@@ -260,7 +262,9 @@ Phase 10. The model is now frozen, which means nothing about it may change befor
 | Total bias within 5% | {signed(base['final_model_bias'])} | Yes |
 | The likely range holds 75% to 85% of results | {pct(inside)} | No, the range is too cautious |
 
-The final model is the average of 3 copies of the Phase 7 model, each trained with a different random seed. Averaging lowered the error from {m.loc[(train.CHOSEN, "all"), "wape"]:.2%} to {base['final_model_wape']:.2%}.
+The final model is the average of 3 copies, each trained with a different random seed. Averaging lowered the error from {m.loc[(FINAL, "all"), "wape"]:.2%} to {base['final_model_wape']:.2%}.
+
+This replaces the version frozen on 16 December, which had {old:.1%} error. The new version also sees daily sales and nearby stores, and it trains more slowly. [forecast_error.md](forecast_error.md) explains where the remaining error comes from.
 
 ## No other method was better
 
@@ -270,7 +274,7 @@ The final model is the average of 3 copies of the Phase 7 model, each trained wi
 
 Each method is compared on the same forecasts as our model. The random forest learned from only 1,000 product and store lines, because it is slow. LightGBM trained on those same lines had {pct(m.loc[("LightGBM trained on the same sample", "all"), "wape"])} error, so it still won. Croston, SBA and TSB are made for products that sell now and then. On slow sellers the best of them, TSB, had {pct(m.loc[("TSB", "slow"), "wape"])} error against {pct(m.loc[("TSB", "slow"), "final_model_wape"])} for our model.
 
-Three last settings were tried on 2 stores. None was better:
+Three settings were tried on 2 stores for the first version. None was better than it:
 
 {tune}
 
@@ -299,7 +303,7 @@ Of the 4 ways we tried to build the range, this one had the best score ({ways.lo
 - Choices were made on the same weeks that are scored here, so expect the final test to be slightly worse.
 - The range assumes that future errors look like recent ones. A sudden change, such as CA_2's jump in sales, would break that.
 - A range for one product and week can't be added up to get a range for several weeks. Phase 12 needs its own.
-- The other methods ran with one sensible setting each. Our model had 20 versions tried, so it got more attention.
+- The other methods ran with one sensible setting each. Our model had 26 versions tried, so it got more attention.
 - We did not test models that learn the range directly, or matching product forecasts to store totals. Both are slow or heavy on memory.
 
 Every number comes from `outputs/metrics/`: `model_comparison.csv`, `bias_correction.csv`, `slow_seller_bias.csv`, `range_methods.csv`, `range_segments.csv` and `experiments.csv`.

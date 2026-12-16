@@ -26,6 +26,12 @@ def demand_type(sales: pd.DataFrame, origin: int) -> pd.Series:
     return groups.mask(zero_share.eq(1.0), "slow").fillna("new")
 
 
+def velocity(sales: pd.DataFrame, units: float, weeks: list[int]) -> pd.Series:
+    """ "high" or "low", from average weekly units in a fixed period before validation. Lines launched later are "low"."""
+    average = sales.loc[:, weeks[0]:weeks[1]].mean(axis=1).fillna(0)
+    return average.ge(units).map({True: "high", False: "low"}).rename("velocity")
+
+
 def run_backtest(sales, info, models: dict, origins: list[int], horizon: int) -> pd.DataFrame:
     """Forecast every window with every model. Returns one row per forecast."""
     kind = demand_type(sales, min(origins))

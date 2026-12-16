@@ -13,7 +13,7 @@ import pandas as pd
 
 from . import backtest, calibrate, train
 from .config import PROCESSED, ROOT, last_validation_week, load_config
-from .features import build_panel
+from .features import DAILY, build_panel, load_daily
 
 MODELS = ROOT / "models"
 
@@ -37,10 +37,14 @@ def model_file(origin: int, seed: int, horizon: int):
     return MODELS / f"origin{origin}_seed{seed}_week{horizon}.txt"
 
 
-def forecast(weekly: pd.DataFrame, origin: int, frozen: dict, saved: bool = False, save: bool = False) -> pd.DataFrame:
-    """Forecast 1 to 4 weeks after `origin`, with a likely range. Only weeks up to the origin are used."""
+def forecast(weekly: pd.DataFrame, origin: int, frozen: dict, saved: bool = False, save: bool = False,
+             daily: np.ndarray | None = None) -> pd.DataFrame:
+    """Forecast 1 to 4 weeks after `origin`, with a likely range. Only weeks up to the origin are used. `daily` is for tests."""
     sales, info = backtest.sales_matrix(weekly, origin)
-    store, on_sale = train.FeatureStore(build_panel(weekly, origin), future_price=False), sales.iloc[:, -1].notna().to_numpy()
+    panel = build_panel(weekly, origin)
+    if set(frozen["features"]) & set(DAILY):
+        panel.daily = load_daily(panel.keys, origin) if daily is None else daily[:, :7 * origin]
+    store, on_sale = train.FeatureStore(panel, future_price=False), sales.iloc[:, -1].notna().to_numpy()
     facts = calibrate.line_facts(sales, origin).set_index(["item_id", "store_id"]).loc[sales.index].reset_index()
     parts = []
     for h in range(1, 5):

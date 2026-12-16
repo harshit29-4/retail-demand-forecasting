@@ -19,3 +19,12 @@ Also measured, without new tuning:
 - **4-week totals** instead of single weeks, from the same forecasts added up, and from a model trained on 4-week totals.
 - **Leaving out dead lines**, meaning no sale in the 13 weeks before the forecast. This changes what is scored, not how good the forecast is, so it is reported separately and never as an improvement.
 - **Adding up to product, department, store and total level.** The same applies: the forecast is not better, the question is easier.
+
+## Added on 17 December 2026: high and low velocity
+
+Harshit asked to separate fast and slow sellers. Written before testing separate models.
+
+- **Definition.** High velocity means at least 10 units a week in that store, on average over weeks 216 to 241. Those weeks are before validation and the final test. The group never changes after that. Lines launched later count as low velocity.
+- **Seventh setting:** one model trained on high-velocity lines and another on low-velocity lines, otherwise the same as the chosen version. Same 2 stores and windows, and the same 0.1-point rule.
+- **Targets.** Department and store level: under 10% error. One product in one store: lower error than the 4-week average, in each group. These targets were set after seeing validation scores, so only the final test can confirm them.
+- Leaving a group out of the scores is not allowed. Every result shows both groups and the total.

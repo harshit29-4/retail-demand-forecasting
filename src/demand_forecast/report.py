@@ -129,6 +129,24 @@ def comparison_chart(rows: list[tuple], name: str):
     _save(fig, name)
 
 
+def level_chart(levels: pd.DataFrame, name: str):
+    """Error of the same forecasts added up to each planning level."""
+    d = levels.pivot(index="level", columns="period", values="model_wape").loc[levels["level"].drop_duplicates()][::-1] * 100
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    for shift, period, color, label in ((0.19, "one week", BLUE, "One week"), (-0.19, "4 weeks", GRAY, "4-week total")):
+        y = [i + shift for i in range(len(d))]
+        ax.barh(y, d[period], height=0.34, color=color, label=label)
+        for yy, v in zip(y, d[period]):
+            ax.text(v + 0.5, yy, f"{v:.1f}%", va="center", fontsize=9, color=INK)
+    ax.set_yticks(range(len(d)), d.index)
+    ax.set_xlim(0, d.max().max() * 1.12)
+    ax.tick_params(length=0)
+    ax.set_xlabel("Error (WAPE): total miss as a share of units sold")
+    ax.set_title("The same forecasts, added up to each planning level")
+    ax.legend(loc="lower right")
+    _save(fig, name)
+
+
 def pct(x: float) -> str:
     return f"{x:.1%}"
 

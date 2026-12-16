@@ -40,6 +40,11 @@ def test_same_week_last_year_uses_the_matching_week():
     np.testing.assert_array_equal(forecast, [[9, 10, 11, 12]])
 
 
+def test_velocity_uses_only_its_own_weeks():
+    sales = pd.DataFrame([[10.0] * 4 + [0] * 4, [9.0] * 4 + [99] * 4, [np.nan] * 5 + [50.0] * 3], columns=range(1, 9))
+    assert backtest.velocity(sales, 10, [1, 4]).tolist() == ["high", "low", "low"]
+
+
 def test_scores_match_hand_calculation():
     r = pd.DataFrame({"model": "m", "forecast": [8.0, 3.0], "actual": [10.0, 0.0]})
     s = backtest.score(r, ["model"]).iloc[0]

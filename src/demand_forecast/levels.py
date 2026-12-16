@@ -2,6 +2,7 @@
 
 python -m demand_forecast.levels          error by planning level and by type of product, mixes, chart and report
 python -m demand_forecast.levels total    test a model trained on 4-week totals (2 stores, 2 windows)
+python -m demand_forecast.levels split    test separate models for high and low velocity (2 stores, 2 windows)
 """
 import sys
 
@@ -10,8 +11,8 @@ import numpy as np
 import pandas as pd
 from scipy.special import gammaln
 
-from . import backtest, calibrate, train
-from .config import METRICS, PROCESSED, last_validation_week, load_config
+from . import backtest, calibrate, report, train
+from .config import METRICS, PROCESSED, last_validation_week, load_config, md_table
 from .features import CATEGORICAL, build_panel, load_daily
 
 WEEKLY = "Daily sales and nearby stores"
@@ -67,6 +68,36 @@ def try_totals() -> None:
     t.to_csv(METRICS / "four_week_total_test.csv", index=False)
     print(t)
 
+
+
+def try_split() -> None:
+    """One model for each velocity group, against the single model."""
+    cfg = load_config()
+    last, stores, origins = last_validation_week(cfg), cfg["tuning"]["stores"], cfg["splits"]["tuning_origins"]
+    weekly = pd.read_parquet(PROCESSED / "weekly_sales.parquet", filters=[("week", "<=", last)])
+    sales, info = backtest.sales_matrix(weekly, last)
+    panel = build_panel(weekly, last)
+    panel.daily = load_daily(panel.keys, last)
+    store, s = train.FeatureStore(panel), train.settings()[calibrate.FINAL]
+    group = velocity_of(sales).to_numpy()
+    here = sales.index.get_level_values("store_id").isin(stores)
+    models = {v: train.forecaster(store, s, lines=here & (group == v)) for v in ("high", "low")}
+
+    def both(history, dept, horizon):
+        return np.where((group == "high")[:, None], models["high"](history, dept, horizon), models["low"](history, dept, horizon))
+
+    r = backtest.run_backtest(sales, info, {"Separate models": both}, origins, 4)
+    one = pd.read_parquet(train.FORECASTS / "model_wide_4.parquet")
+    r = pd.concat([r[r["store_id"].isin(stores)], one[one["model"].isin([calibrate.FINAL, "4-week average"])]]).merge(
+        velocity_of(sales).reset_index(), on=["item_id", "store_id"])
+    t = pd.concat([backtest.score(r, ["model"]).assign(velocity="all"), backtest.score(r, ["model", "velocity"])])
+    t.to_csv(METRICS / "split_model_test.csv", index=False)
+    print(t[["model", "velocity", "wape", "bias", "forecasts"]].round(4))
+
+
+def velocity_of(sales: pd.DataFrame) -> pd.Series:
+    c = load_config()["segments"]
+    return backtest.velocity(sales, c["high_velocity_units"], c["velocity_weeks"])
 
 
 LEVELS = {"One product in one store": ["item_id", "store_id"], "One product, all stores": ["item_id"], "One department in one store": ["dept_id", "store_id"],
@@ -139,10 +170,104 @@ def main() -> None:
     by_level(r).to_csv(METRICS / "error_by_level.csv", index=False)
     sources(r).to_csv(METRICS / "error_sources.csv", index=False)
     mixes(r).to_csv(METRICS / "model_mixes.csv", index=False)
+    write_report()
+
+
+def write_report() -> None:
+    """Every number in the text is read from outputs/metrics/."""
+    level, source = pd.read_csv(METRICS / "error_by_level.csv"), pd.read_csv(METRICS / "error_sources.csv")
+    log, mix, m5 = (pd.read_csv(METRICS / f"{n}.csv") for n in ("experiments", "model_mixes", "m5_by_level"))
+    total = pd.read_csv(METRICS / "four_week_total_test.csv").set_index("method")["wape"]
+    models = pd.read_csv(METRICS / "model_comparison.csv").set_index(["model", "demand_type"])
+    wide, full = (log[log["stage"] == s].set_index("setting") for s in ("wide", "full"))
+    pct = "{:.1%}".format
+    old = backtest.score(calibrate.load_average([train.CHOSEN, "Scaled, seed 1", "Scaled, seed 2"]).assign(model="old"), ["model"])["wape"].iloc[0]
+    at = level.set_index(["level", "period"])
+    part = source.set_index(["segment", "value"])
+    ours, chance = part.loc[("all", "all"), "wape"], part.loc[("all", "all"), "luck_wape"]
+    report.level_chart(level, "error_by_level.png")
+    levels = md_table(pd.DataFrame([{"What is forecast": n, "Error, one week": pct(at.loc[(n, "one week"), "model_wape"]), "4-week average, one week":
+                                     pct(at.loc[(n, "one week"), "simple_wape"]), "Error, 4-week total": pct(at.loc[(n, "4 weeks"), "model_wape"]),
+                                     "4-week average, 4-week total": pct(at.loc[(n, "4 weeks"), "simple_wape"])} for n in LEVELS]))
+    names = {"steady": "Steady (fewer than 1 in 10 weeks at zero)", "medium": "In between", "slow": "Slow (half the weeks or more at zero)"}
+
+    def split(segment, title, labels=None):
+        rows = [(v, t) for v, t in part.loc[segment].iterrows() if v != "new"]
+        order = {v: i for i, v in enumerate([*names, "under 1", "1 to 5", "5 to 10", "10 to 25", "25 to 50", "over 50"])}
+        return md_table(pd.DataFrame([{title: (labels or {}).get(v, v), "Error": pct(t["wape"]), "Of which luck, at least": pct(t["luck_wape"]),
+                                       "Share of all error": pct(t["share_of_error"]), "Share of units sold": pct(t["share_of_units"])}
+                                      for v, t in sorted(rows, key=lambda x: order[x[0]])]))
+
+    tried = md_table(pd.DataFrame([{"Change": label, "Error on 2 stores": pct(wide.loc[n, "wape"]), "Bias": "{:+.1%}".format(wide.loc[n, "bias"]), "Used?": used} for n, label, used in (
+        (train.CHOSEN, "Before", ""), ("Daily sales", "Add daily sales", "Yes"), (WEEKLY, "Also add nearby stores", "Yes"),
+        ("Finer training", "Slower, finer training", "Yes"), (calibrate.FINAL, "All three together", "**Yes**"),
+        ("Trained for the typical miss", "Aim at the typical miss, not the average", "No, forecasts run too low"))]))
+    better = md_table(pd.DataFrame([{"Level": r["level"], "How much the winner cut the error of the best simple method":
+                                     f"{1 - r['winner_wrmsse'] / r['best_benchmark_wrmsse']:.0%}"} for _, r in m5.iterrows()]))
+    best_mix = (mix["model_alone_wape"] - mix["mix_wape"]).max()
+    dead = part.loc[("dead", "no sale in the last 13 weeks")]
+    alive = part.loc[("dead", "sold in the last 13 weeks"), "wape"]
+    (report.REPORTS / "forecast_error.md").write_text(f"""# Where the forecast error comes from
+
+17 December 2026. Scores cover weeks 242 to 265. The final test weeks (266 to 277) have not been used. Error is WAPE: the total miss as a share of units sold.
+
+**The short answer:** the model misses by {pct(ours)} for one product in one store in one week, down from {pct(old)}. About half of that is ordinary luck in what customers buy. For the decisions made at higher levels, the same forecasts miss by {pct(at.loc[("One product, all stores", "one week"), "model_wape"])} (a product across all stores), {pct(at.loc[("One department in one store", "one week"), "model_wape"])} (a department in one store) and {pct(at.loc[("One store", "one week"), "model_wape"])} (a whole store).
+
+## Error at the levels a business plans at
+
+![Error by planning level](figures/error_by_level.png)
+
+{levels}
+
+Adding up does not make the model better. Misses in both directions cancel out, so the question gets easier. Use the level that matches the decision: product and store for weekly orders, product for buying, department or store for budgets and staffing.
+
+## Which products cause it
+
+{split("demand_type", "Type of product", names)}
+
+{split("volume", "Units sold per week, recent average")}
+
+- **The smaller the seller, the larger the error.** If a product sells 3 a week, a miss of 1 is already 33%.
+- **But most of the total error comes from steady sellers**, because they make up most of the units.
+- **Luck** is the miss we would expect even if the model knew each product's true average and customers bought at random. It is an estimate. Real sales jump around more than this, so the part no model can remove is probably larger.
+
+## What we tried, to bring it down
+
+Tested on 2 stores and 2 windows first. The rules were written before the tests ([docs/error_reduction_rules.md](../docs/error_reduction_rules.md)).
+
+{tried}
+
+On all 10 stores, the new version has {pct(full.loc[calibrate.FINAL, "wape"])} error, and the average of 3 copies has {ours:.2%}. The version before had {old:.2%}.
+
+What did not help:
+
+- **Special methods for slow sellers.** The best one, TSB, had {pct(models.loc[("TSB", "slow"), "wape"])} error on slow sellers, against {pct(models.loc[("TSB", "slow"), "final_model_wape"])} for our model.
+- **Mixing the model with other methods.** The best mix gained {100 * max(best_mix, 0):.2f} points, below the 0.1 we asked for.
+- **A model trained on 4-week totals.** It had {pct(total["Model trained on 4-week totals"])} error on 2 stores, against {pct(total["Weekly forecasts added up"])} for the weekly forecasts added up.
+- **Leaving out products that have stopped selling.** Lines with no sale in 13 weeks hold {pct(dead["share_of_error"])} of the error. Without them the figure would be {pct(alive)}. We keep them in, because that only changes what is counted.
+
+## How this compares
+
+The M5 competition used the same Walmart data, with all product groups and daily forecasts. Its paper scores teams with a different measure (WRMSSE), so the numbers can't be set against our percentages. What can be compared is how much the winner improved on the best simple method at each level:
+
+{better}
+
+So the best of thousands of teams gained very little for one product in one store, and a lot for totals. The authors put this down to randomness at the lowest level. Our gain at that level is {1 - ours / at.loc[("One product in one store", "one week"), "simple_wape"]:.0%}, but against a simpler method, with weekly sales and food only. It does not mean our model is better than theirs.
+
+Source: Makridakis, Spiliotis and Assimakopoulos, [M5 accuracy competition: results, findings and conclusions](https://statmodeling.stat.columbia.edu/wp-content/uploads/2021/10/M5_accuracy_competition.pdf), tables 3 and B.
+
+## Limits
+
+- The new version was chosen on the weeks scored here, so expect the final test to be slightly worse.
+- Sales are not demand. A product that was out of stock shows as zero.
+- Every number comes from `outputs/metrics/`: `error_by_level.csv`, `error_sources.csv`, `experiments.csv`, `model_mixes.csv`, `four_week_total_test.csv`, `model_comparison.csv` and `m5_by_level.csv`.
+""", encoding="utf-8")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["total"]:
         try_totals()
+    elif sys.argv[1:] == ["split"]:
+        try_split()
     else:
         main()

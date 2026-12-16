@@ -25,6 +25,10 @@ splits:
   test_origins: [265, 269, 273]                        # scores weeks 266 to 277
   tuning_origins: [241, 253]                           # first-pass tuning only
 
+segments:                   # high velocity = at least this many units a week in the store, on average
+  high_velocity_units: 10
+  velocity_weeks: [216, 241]   # before validation, and never updated
+
 tuning:
   stores: [CA_1, TX_2]
   max_settings: 20
