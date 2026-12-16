@@ -1,0 +1,6 @@
+level,winner_wrmsse,best_benchmark_wrmsse
+All sales,0.199,0.426
+One store,0.400,0.580
+One department in one store,0.573,0.728
+"One product, all stores",0.966,1.012
+One product in one store,0.884,0.915

@@ -147,6 +147,65 @@ def level_chart(levels: pd.DataFrame, name: str):
     _save(fig, name)
 
 
+def segment_chart(panels: list[tuple], overall: float, name: str):
+    """Error of each group, one small chart per way of grouping. The line marks the error over all food."""
+    fig, axes = plt.subplots(2, 3, figsize=(11, 6.4), sharex=True)
+    for ax, (title, d) in zip(axes.flat, panels):
+        d = d[::-1]
+        ax.barh(range(len(d)), [v * 100 for _, v in d], height=0.6, color=BLUE)
+        for y, (_, v) in enumerate(d):
+            ax.text(v * 100 + 1, y, f"{v:.0%}", va="center", fontsize=9, color=INK, bbox=dict(fc="white", ec="none", pad=1))
+        ax.axvline(overall * 100, color=MUTED, lw=1, ls="--")
+        ax.set_yticks(range(len(d)), [k.replace("$", r"\$") for k, _ in d], fontsize=9)
+        ax.set_title(title, fontsize=11)
+        ax.tick_params(length=0)
+    top = max(v for _, d in panels for _, v in d) * 100
+    axes.flat[0].set_xlim(0, top * 1.15)
+    for ax in axes[1]:
+        ax.set_xlabel(f"Error (WAPE, %). Dashed: all food, {overall:.1%}", fontsize=9)
+    _save(fig, name)
+
+
+def heat_chart(panels: list[tuple], name: str):
+    """Error for two groupings at a time. Darker means a larger error."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(11, 4.8), gridspec_kw={"width_ratios": [p[1].shape[1] for p in panels]})
+    shades = matplotlib.colors.LinearSegmentedColormap.from_list("blues", ["#eaf2fc", BLUE, "#0b3a75"])
+    low, high = min(p[1].min().min() for p in panels), max(p[1].max().max() for p in panels)
+    for ax, (title, d) in zip(axes, panels):
+        ax.imshow(d.to_numpy(), cmap=shades, vmin=low, vmax=high, aspect="auto")
+        for y in range(len(d)):
+            for x in range(d.shape[1]):
+                v = d.iloc[y, x]
+                if pd.notna(v):
+                    ax.text(x, y, f"{v:.0%}", ha="center", va="center", fontsize=9, color="white" if v > low + 0.45 * (high - low) else INK)
+        ax.set_xticks(range(d.shape[1]), d.columns, fontsize=9)
+        ax.set_yticks(range(len(d)), d.index, fontsize=9)
+        ax.set_xticks([x - 0.5 for x in range(1, d.shape[1])], minor=True)
+        ax.set_yticks([y - 0.5 for y in range(1, len(d))], minor=True)
+        ax.grid(which="minor", color="white", lw=2)
+        ax.tick_params(which="both", length=0)
+        ax.spines[:].set_visible(False)
+        ax.set_title(title, fontsize=11)
+    _save(fig, name)
+
+
+def share_chart(d: pd.DataFrame, name: str):
+    """Share of forecasts against share of the total miss, for each kind of week."""
+    d = d[::-1]
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    for shift, column, color, label in ((0.19, "share_of_forecasts", GRAY, "Share of forecasts"), (-0.19, "share_of_error", ORANGE, "Share of all missed units")):
+        y = [i + shift for i in range(len(d))]
+        ax.barh(y, d[column] * 100, height=0.34, color=color, label=label)
+        for yy, v in zip(y, d[column] * 100):
+            ax.text(v + 0.8, yy, f"{v:.0f}%", va="center", fontsize=9, color=INK)
+    ax.set_yticks(range(len(d)), d["label"])
+    ax.set_xlim(0, d[["share_of_forecasts", "share_of_error"]].max().max() * 112)
+    ax.tick_params(length=0)
+    ax.set_xlabel("Percent")
+    ax.legend(loc="upper right")
+    _save(fig, name)
+
+
 def pct(x: float) -> str:
     return f"{x:.1%}"
 
