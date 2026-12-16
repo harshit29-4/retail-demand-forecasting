@@ -1,0 +1,13 @@
+history_used,method,wape,bias
+Fully out days removed,TSB,0.42285189545012103,-0.0426908311051636
+Fully out days removed,Croston,0.42304003110544297,-0.042354802601949765
+Fully out days removed,SBA (Syntetos-Boylan),0.4240697072202178,-0.09023706247185231
+Fully out days removed,Average of last 28 days,0.4332175198136101,-0.04606218421580387
+Fully out days removed,Average of last 7 days,0.43712504546859854,-0.03603551584260073
+Fully out days removed,Always zero,1.0,-1.0
+Recorded sales,TSB,0.44965473184134097,-0.15595137455066663
+Recorded sales,Croston,0.4521004673127285,-0.16571577434393459
+Recorded sales,Average of last 7 days,0.45614880980902495,-0.11771406150563857
+Recorded sales,SBA (Syntetos-Boylan),0.45865940803645044,-0.20742998562673792
+Recorded sales,Average of last 28 days,0.46355969640138783,-0.18057359315457244
+Recorded sales,Always zero,1.0,-1.0

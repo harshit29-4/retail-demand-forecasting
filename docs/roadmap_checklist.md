@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (86 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (90 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -80,9 +80,9 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 - [ ] **Measure missingness patterns:** Missing prices by product, store and week
 - [x] **Separate structural gaps:** Pre-launch and store closure, against real zeros
-- [ ] **Compare imputation strategies:** Companion data, where stockouts hide demand. M5 has no missing prices after launch
+- [x] **Compare imputation strategies:** Companion data, where stockouts hide demand. M5 has no missing prices after launch
 - [x] **Preserve missingness indicators:** Keep a price_was_missing flag
-- [ ] **Document imputation assumptions:** Record in assumptions.md
+- [x] **Document imputation assumptions:** Record in assumptions.md
 - [ ] **Test sensitivity to imputation:** Compare results with stockout days kept, dropped and filled
 
 ## Phase 5: Data Preparation
@@ -118,10 +118,10 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Business Drivers
 
-- [ ] **Compare promoted and regular sales:** Companion data, same product, fully stocked days only
+- [x] **Compare promoted and regular sales:** Companion data, same product, fully stocked days only
 - [x] **Measure holiday effects:** Event weeks against nearby weeks
 - [x] **Analyze price variation:** Frequency and size of price changes
-- [ ] **Inspect stockout periods:** Real stockout hours in the companion data. Possible stockouts in M5, with start, end, length and frequency *(adapted)*
+- [x] **Inspect stockout periods:** Real stockout hours in the companion data. Possible stockouts in M5, with start, end, length and frequency *(adapted)*
 - [x] **Compare product categories:** The 3 FOODS departments
 - [x] **Test regional differences:** California, Texas, Wisconsin
 

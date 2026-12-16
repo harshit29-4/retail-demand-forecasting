@@ -9,6 +9,8 @@ Values marked *placeholder* are not from the data. They are reasonable starting 
 | Recorded sales stand in for demand | Demand is understated when a product was out of stock |
 | No price means the product was not on sale that week | Series would start too late |
 | Promotion effects in the companion data only suggest a range for M5 | It covers 90 days of fresh food in China, so the uplift may not carry over. Use it for scenarios, never as an M5 result |
+| In the companion data, lost sales are estimated from the product's normal level, the store's day, the discount and the usual sales per hour | Stockout days may be busier than the estimate assumes, so it has a low, middle and high version |
+| A lost sale is not moved to another product or day | The retailer's real loss is smaller than the estimate |
 | Prices are planned 4 weeks ahead | The model would look better than it is. Also report a version without future prices |
 | Events and SNAP days are known in advance | Low risk, because both are published calendars |
 
@@ -34,4 +36,5 @@ Lead time plus the review week must not exceed the 4-week forecast horizon, so t
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-16 | First version | Planning |
+| 2026-12-16 | Added the lost sales assumptions for the companion data | Phase 6b |
 | 2026-12-16 | Removed the price-based promotion rule, added the companion data | Trial showed M5 has almost no short price cuts |

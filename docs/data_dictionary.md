@@ -54,4 +54,5 @@ These are possible stockouts. M5 cannot confirm them.
 | `baselines_*.csv` | Scores for each method, overall and by segment. WAPE and bias are shares, so 0.42 means 42% |
 | `inventory_*.csv` | Simulation results by policy, setting and lead time |
 | `inventory_segments_*.csv` | The same, split by type of product |
+| `fresh_*.csv` | Promotion and stockout tables from `fresh.py`, companion data only. Effects are shares. Lost and sold units are in the publisher's scaled units |
 | `patterns_*.csv` | Sales pattern tables from `patterns.py`, training weeks only. Effects are shares, so 0.05 means 5% higher. `low` and `high` are 95% ranges |

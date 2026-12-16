@@ -1,0 +1,2 @@
+segment,days,share_of_hours_out,days_with_a_stockout,days_out_all_day,units_sold,lost_units_low,lost_units_middle,lost_units_high,unmet_low,unmet_middle,unmet_high
+All,4500000,0.19877133333333333,0.442668,0.040398,4.2775345e+06,891384.160056207,1007205.4092516896,1091049.5070369903,0.1724508003858807,0.19058750790903314,0.20322854324471273
