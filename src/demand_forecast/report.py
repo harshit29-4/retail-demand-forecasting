@@ -80,6 +80,35 @@ def policy_chart(policies: pd.DataFrame, name: str, stores: str):
     _save(fig, name)
 
 
+def model_chart(segments: pd.DataFrame, model: str, name: str):
+    """Error of the chosen model against the 4-week average, by weeks ahead and by store."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), gridspec_kw={"width_ratios": [1, 1.3]}, sharex=True)
+    for ax, by, title in zip(axes, ("horizon", "store_id"), ("By weeks ahead", "By store")):
+        d = segments[segments["segment"] == by].pivot(index="value", columns="model", values="wape")[["4-week average", model]] * 100
+        d = d.iloc[::-1] if by == "horizon" else d.sort_values(model, ascending=False)
+        labels = [f"{v} week{'s' if str(v) != '1' else ''}" if by == "horizon" else v for v in d.index]
+        ax.hlines(range(len(d)), d[model], d["4-week average"], color=GRAY, lw=2, zorder=1)
+        ax.scatter(d["4-week average"], range(len(d)), color=ORANGE, marker="s", s=64, label="4-week average", zorder=2)
+        ax.scatter(d[model], range(len(d)), color=BLUE, s=70, label="Machine learning model", zorder=2)
+        for y, (_, r) in enumerate(d.iterrows()):
+            ax.annotate(f"{r[model]:.1f}", (r[model], y), xytext=(-8, 0), textcoords="offset points", ha="right", va="center", fontsize=9)
+            ax.annotate(f"{r['4-week average']:.1f}", (r["4-week average"], y), xytext=(8, 0), textcoords="offset points", va="center", fontsize=9)
+        ax.set_yticks(range(len(d)), labels)
+        ax.set_ylim(-0.6, len(d) - 0.4)
+        ax.set_title(title, fontsize=11)
+        ax.tick_params(length=0)
+        ax.xaxis.grid(True, color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("Error (WAPE, %). Lower is better")
+    axes[0].set_xlim(30, 51)
+    handles, names = axes[0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="upper center", bbox_to_anchor=(0.5, 1.07), ncols=2)
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / name, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
 def pct(x: float) -> str:
     return f"{x:.1%}"
 

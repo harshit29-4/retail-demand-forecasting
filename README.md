@@ -2,7 +2,7 @@
 
 Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
 
-**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. Next are the features and the LightGBM model.
+**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The first machine learning model has 38.4% error on the validation weeks, against 43.1% for the best simple forecast. Next is tuning it and correcting its low bias.
 
 ## Start here
 
@@ -11,6 +11,7 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 - [reports/one_store_report.md](reports/one_store_report.md): first results
 - [reports/sales_patterns.md](reports/sales_patterns.md): 8 findings about how sales behave, with charts
 - [reports/promotions_and_stockouts.md](reports/promotions_and_stockouts.md): 7 findings from the fresh food data
+- [reports/model_first_version.md](reports/model_first_version.md): the first machine learning model
 - [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
 - [docs/research_findings.md](docs/research_findings.md): research, trial results and sources
 - [docs/roadmap_checklist.md](docs/roadmap_checklist.md): all 168 roadmap topics, to tick off

@@ -34,7 +34,7 @@ features:
   lags: [1, 2, 3, 4, 8, 13, 52]
   rolling_windows: [4, 13, 26]
   regular_price_window: 13
-  use_future_prices: true   # also report results with false
+  use_future_prices: false  # knowing them gained 0.2 points or less on 2 stores, see HANDOFF.md
 
 metrics:
   primary: wape

@@ -55,4 +55,34 @@ These are possible stockouts. M5 cannot confirm them.
 | `inventory_*.csv` | Simulation results by policy, setting and lead time |
 | `inventory_segments_*.csv` | The same, split by type of product |
 | `fresh_*.csv` | Promotion and stockout tables from `fresh.py`, companion data only. Effects are shares. Lost and sold units are in the publisher's scaled units |
+| `experiments.csv` | One row per model version tried. `stage` is `screen` (2 stores, 2 windows) or `full` (all stores, 6 windows). Settings and package versions are in `details` and `versions` |
+| `model_segments.csv` | Scores of the 3 fully tested versions and the 4-week average, overall and by segment |
+| `model_gap_check.csv` | Scores with and without weeks that look like gaps. Uses hindsight, for judging only |
+| `model_importance.csv` | Share of the error reduction credited to each feature, per week ahead, for the model trained at week 261 |
 | `patterns_*.csv` | Sales pattern tables from `patterns.py`, training weeks only. Effects are shares, so 0.05 means 5% higher. `low` and `high` are 95% ranges |
+
+## Model features (`src/demand_forecast/features.py`)
+
+Built in memory for each origin (the last known week). Everything uses weeks up to the origin, except calendar facts, which are published in advance.
+
+| Feature | Meaning |
+|---|---|
+| `dept`, `store`, `state` | Who the row belongs to. `item` exists but is not used by the chosen model |
+| `age` | Weeks since the product went on sale in that store |
+| `lag_1` to `lag_13`, `lag_52` | Units sold in earlier weeks. `lag_1` is the origin week. `lag_52` is the target week a year ago |
+| `mean_*`, `std_*`, `zero_share_*` | Average, spread and share of zero weeks over the last 4, 13 or 26 weeks (`mean_52` too) |
+| `clean_mean_*` | The same averages without weeks that look like gaps |
+| `weeks_without_sale`, `level_before_gap` | Length of the current run of zero weeks, and average sales in the 13 weeks before it |
+| `gap_share_26`, `other_stores_at_zero` | Share of the last 26 weeks inside a gap, and share of other stores where the product sold nothing in the origin week |
+| `shift_line`, `shift_item`, `shift_store_dept` | Last 4 weeks against last 26, for the line, the product in all stores, and the store's department. `_13_52` compares 13 weeks with 52 |
+| `item_mean_*`, `store_dept_mean_*` | Average weekly sales per line for the product in all stores, and for the store's department |
+| `price`, `price_gap_to_high`, `price_vs_department` | Price in the origin week, how far it is below the 13-week high, and its ratio to the department's middle price in that store |
+| `weeks_since_price_change`, `last_price_cut`, `last_price_rise` | When the price last moved, and by how much |
+| `week_of_year`, `month`, `day_of_month`, `event_count` | Calendar of the target week |
+| `christmas_week`, `week_before_christmas`, `week_before_easter` | Flags for the target week |
+| `snap_days`, `snap_vs_last_4`, `snap_vs_last_week` | SNAP days in the target week, and the change from recent weeks |
+| `season_last_year` | How much the department's sales in that state moved at this time last year |
+| `scale` | Usual weekly sales of the line. The model learns sales relative to it |
+| `target_price`, `target_price_change` | The target week's real price. Only for measuring what knowing it is worth |
+
+A **gap** is a run of zero weeks that looks like missing stock: 2 or more weeks in which at least 5 units would normally have sold. It is a guess, because M5 has no stock records.

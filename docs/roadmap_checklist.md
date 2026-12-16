@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (90 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (102 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -129,21 +129,21 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Time Features
 
-- [ ] **Week of year:** From dim_week
-- [ ] **Month of year:** Month of the week's first day
-- [ ] **Holiday proximity:** Weeks to and since the nearest event
-- [ ] **Days since launch:** Weeks since the first week with a price *(adapted)*
-- [ ] **Lagged demand:** 1, 2, 3, 4, 8, 13 and 52 weeks back from the origin
-- [ ] **Rolling demand summaries:** Mean, spread and zero share over 4, 13, 26 weeks
+- [x] **Week of year:** From dim_week
+- [x] **Month of year:** Month of the middle of the week
+- [x] **Holiday proximity:** Flags for Christmas week and the weeks before Christmas and Easter, plus the number of events
+- [x] **Days since launch:** Weeks since the first week with a price *(adapted)*
+- [x] **Lagged demand:** 1, 2, 3, 4, 8, 13 and 52 weeks back from the origin
+- [x] **Rolling demand summaries:** Mean, spread and zero share over 4, 13, 26 weeks
 
 ### Commercial Features
 
-- [ ] **Promotion indicators:** Price-change fields in M5, real flag in the companion data *(adapted)*
-- [ ] **Discount depth:** Gap to the 13-week high in M5, real discount in the companion data
-- [ ] **Regular price:** Highest price over the previous 13 weeks *(adapted)*
-- [ ] **Product category:** Department
-- [ ] **Store attributes:** Store, state and sales-based size
-- [ ] **Availability indicators:** On-sale flag and weeks since last sale *(adapted)*
+- [x] **Promotion indicators:** Price-change fields in M5, real flag in the companion data *(adapted)*
+- [x] **Discount depth:** Gap to the 13-week high in M5, real discount in the companion data
+- [x] **Regular price:** Highest price over the previous 13 weeks *(adapted)*
+- [x] **Product category:** Department
+- [x] **Store attributes:** Store, state and sales-based size
+- [x] **Availability indicators:** On-sale flag and weeks since last sale *(adapted)*
 
 ## Phase 8: Forecast Design
 

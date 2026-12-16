@@ -1,0 +1,43 @@
+model,units,forecast_units,forecasts,wape,bias,weeks,demand_type
+4-week average,290575.0,284838.5,22938,0.424054030800998,-0.01974189107803493,all weeks,all
+"All features, scaled",290575.0,271909.50837910734,22938,0.3834224294412688,-0.06423639893622184,all weeks,all
+"All features, scaled, gaps not learned",290575.0,321599.39812936226,22938,0.4593546113997095,0.10676898607713074,all weeks,all
+4-week average,92079.0,90421.0,10408,0.5968298960675072,-0.01800627721847544,all weeks,medium
+4-week average,64.0,70.5,18,0.6796875,0.1015625,all weeks,new
+4-week average,10251.0,8290.0,2176,0.5843332357818749,-0.19129840991122818,all weeks,slow
+4-week average,188181.0,186057.0,10336,0.33069491606485246,-0.011287005595676502,all weeks,steady
+"All features, scaled",92079.0,83663.26315427113,10408,0.5214187305290622,-0.09139691836063454,all weeks,medium
+"All features, scaled",64.0,67.1880781396873,18,0.6198740819229088,0.04981372093261416,all weeks,new
+"All features, scaled",10251.0,8543.49169185204,2176,0.5882244823074899,-0.16656992568022247,all weeks,slow
+"All features, scaled",188181.0,179635.56545484453,10336,0.3046625112903749,-0.0454107191754506,all weeks,steady
+"All features, scaled, gaps not learned",92079.0,112821.73944279518,10408,0.6727181465074409,0.2252711198296591,all weeks,medium
+"All features, scaled, gaps not learned",64.0,70.67197681303557,18,0.6187584695287947,0.10424963770368079,all weeks,new
+"All features, scaled, gaps not learned",10251.0,18136.53131552195,2176,1.2602728438754371,0.7692450800431127,all weeks,slow
+"All features, scaled, gaps not learned",188181.0,190570.45539423206,10336,0.3112699716262267,0.012697644258623684,all weeks,steady
+4-week average,290575.0,269789.75,19204,0.3722644756087069,-0.07153144627032608,weeks that do not look like gaps,all
+"All features, scaled",290575.0,259637.41852661298,19204,0.3411886176801248,-0.10647021069736565,weeks that do not look like gaps,all
+"All features, scaled, gaps not learned",290575.0,281919.97604377137,19204,0.3227997732835917,-0.02978585203898694,weeks that do not look like gaps,all
+4-week average,92079.0,77723.25,8116,0.4589292889801149,-0.1559068843058678,weeks that do not look like gaps,medium
+4-week average,64.0,70.5,18,0.6796875,0.1015625,weeks that do not look like gaps,new
+4-week average,10251.0,7898.0,1230,0.5460930640913082,-0.22953858160179494,weeks that do not look like gaps,slow
+4-week average,188181.0,184098.0,9840,0.32028472587561974,-0.02169719578490921,weeks that do not look like gaps,steady
+"All features, scaled",92079.0,74361.14365446511,8116,0.42039548418835454,-0.19242016470134224,weeks that do not look like gaps,medium
+"All features, scaled",64.0,67.1880781396873,18,0.6198740819229088,0.04981372093261416,weeks that do not look like gaps,new
+"All features, scaled",10251.0,7814.362274461094,1230,0.5170968442828147,-0.23769756370489767,weeks that do not look like gaps,slow
+"All features, scaled",188181.0,177394.72451954708,9840,0.2927546091360795,-0.05731862132974596,weeks that do not look like gaps,steady
+"All features, scaled, gaps not learned",92079.0,86402.20702432522,8116,0.38579569493357563,-0.061651331744206346,weeks that do not look like gaps,medium
+"All features, scaled, gaps not learned",64.0,70.67197681303557,18,0.6187584695287947,0.10424963770368079,weeks that do not look like gaps,new
+"All features, scaled, gaps not learned",10251.0,9924.235536703232,1230,0.4591514138862929,-0.031876349946031377,weeks that do not look like gaps,slow
+"All features, scaled, gaps not learned",188181.0,185522.86150592982,9840,0.28444689231268155,-0.0141254350549215,weeks that do not look like gaps,steady
+4-week average,0.0,15048.75,3734,,,weeks that look like gaps,all
+"All features, scaled",0.0,12272.08985249443,3734,,,weeks that look like gaps,all
+"All features, scaled, gaps not learned",0.0,39679.42208559092,3734,,,weeks that look like gaps,all
+4-week average,0.0,12697.75,2292,,,weeks that look like gaps,medium
+4-week average,0.0,392.0,946,,,weeks that look like gaps,slow
+4-week average,0.0,1959.0,496,,,weeks that look like gaps,steady
+"All features, scaled",0.0,9302.119499806016,2292,,,weeks that look like gaps,medium
+"All features, scaled",0.0,729.1294173909457,946,,,weeks that look like gaps,slow
+"All features, scaled",0.0,2240.8409352974663,496,,,weeks that look like gaps,steady
+"All features, scaled, gaps not learned",0.0,26419.53241846995,2292,,,weeks that look like gaps,medium
+"All features, scaled, gaps not learned",0.0,8212.295778818718,946,,,weeks that look like gaps,slow
+"All features, scaled, gaps not learned",0.0,5047.593888302252,496,,,weeks that look like gaps,steady
