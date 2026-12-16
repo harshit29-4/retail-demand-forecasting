@@ -1,0 +1,12 @@
+# Direct dependencies. Exact versions are in requirements.lock.txt.
+duckdb
+jupyterlab
+lightgbm
+matplotlib
+numpy
+pandas
+pyarrow
+pytest
+PyYAML
+scikit-learn
+statsmodels

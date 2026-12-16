@@ -1,0 +1,286 @@
+# Roadmap checklist
+
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (76 of 168). Some will be deepened later.
+
+- *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
+- *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
+
+## Phase 1: Project Scope
+
+### Business Problem
+
+- [x] **Forecast weekly product demand:** Weekly units per product and store, 1 to 4 weeks ahead
+- [ ] **Minimize stockouts and overstock:** Measured in the Phase 12 simulation *(simulated or assumed)*
+- [ ] **Support replenishment planning:** Turn forecasts into order quantities
+- [ ] **Identify high-risk products:** Rank by forecast error, volatility and simulated stockouts
+- [ ] **Quantify inventory carrying costs:** Average simulated stock multiplied by an assumed holding rate *(simulated or assumed)*
+- [x] **Define forecast decision users:** Planner, category manager, operations lead
+
+### Project Boundaries
+
+- [x] **Select a retail category:** FOODS
+- [x] **Choose a store or region scope:** All 10 stores in 3 states
+- [x] **Set a historical time window:** 277 complete weeks, 29 Jan 2011 to 20 May 2016
+- [x] **Define a forecast horizon:** 4 weeks
+- [x] **Specify forecast update frequency:** Weekly in the simulation, every 4 weeks in the accuracy backtest
+- [x] **Exclude unavailable operational signals:** No stock, supplier, cost or footfall data
+
+## Phase 2: Data Acquisition
+
+### Data Sources
+
+- [x] **Point-of-sale transactions:** M5 daily unit sales. These are daily totals, not receipts *(adapted)*
+- [x] **Product catalog records:** Product, department and category IDs from the sales file
+- [ ] **Store attributes:** Store and state, plus size derived from sales *(adapted)*
+- [ ] **Inventory snapshots:** Not in M5. Simulated in Phase 12 *(simulated or assumed)*
+- [x] **Promotion calendars:** Not in M5. Taken from the companion dataset *(adapted)*
+- [x] **Holiday calendars:** Event names and types in the M5 calendar
+
+### Data Collection
+
+- [x] **Locate public datasets:** M5 chosen. Alternatives are listed in data_sources.md
+- [x] **Document data licenses:** CC BY 4.0 on the Zenodo copy
+- [x] **Track source URLs:** Recorded in data_sources.md
+- [x] **Record extraction dates:** Fill in on download
+- [x] **Preserve raw source files:** data/raw is never edited
+- [x] **Create dataset version records:** MD5, size and row counts per file
+
+## Phase 3: Data Modeling
+
+### Core Entities
+
+- [x] **Products:** dim_product
+- [x] **Stores:** dim_store
+- [x] **Dates:** dim_date and dim_week
+- [x] **Transactions:** fact_sales_daily
+- [ ] **Inventory positions:** sim_inventory *(simulated or assumed)*
+- [ ] **Promotions:** companion_daily, plus fact_price_change for M5 *(adapted)*
+
+### Data Relationships
+
+- [x] **Define product keys:** item_id
+- [x] **Define store keys:** store_id
+- [x] **Standardize date keys:** date for days, wm_yr_wk for weeks
+- [x] **Resolve duplicate records:** Enforce unique keys on every table
+- [x] **Specify table grain:** One sentence per table in the data dictionary
+- [x] **Document relationship cardinality:** One product, store or date to many fact rows
+
+## Phase 4: Data Quality
+
+### Quality Checks
+
+- [x] **Detect missing dates:** Compare with an unbroken daily calendar
+- [x] **Check duplicate transactions:** Count rows per product, store and day
+- [x] **Validate quantity ranges:** No negative or fractional units. Review extremes
+- [x] **Reconcile sales totals:** Long table equals raw wide file exactly
+- [x] **Identify invalid product keys:** Every sale and price matches dim_product
+- [x] **Flag inconsistent store records:** Each store has exactly one state
+
+### Missing Data
+
+- [ ] **Measure missingness patterns:** Missing prices by product, store and week
+- [x] **Separate structural gaps:** Pre-launch and store closure, against real zeros
+- [ ] **Compare imputation strategies:** Companion data, where stockouts hide demand. M5 has no missing prices after launch
+- [x] **Preserve missingness indicators:** Keep a price_was_missing flag
+- [ ] **Document imputation assumptions:** Record in assumptions.md
+- [ ] **Test sensitivity to imputation:** Compare results with stockout days kept, dropped and filled
+
+## Phase 5: Data Preparation
+
+### Cleaning Workflow
+
+- [x] **Parse date and time fields:** Dates stored as a date type
+- [ ] **Normalize product identifiers:** Trim, set one case, and split the combined M5 ID
+- [ ] **Standardize category labels:** FOODS_1, FOODS_2, FOODS_3
+- [ ] **Correct documented data errors:** Only errors logged in Phase 4
+- [ ] **Remove confirmed duplicates:** Only after review, with counts logged
+- [x] **Maintain transformation logs:** Rows and units in and out of each step
+
+### Analytical Dataset
+
+- [x] **Aggregate demand by week:** Sum daily units by Walmart week
+- [x] **Align products and stores:** Only product-store pairs that were on sale
+- [x] **Fill required calendar periods:** Full week grid, with 0 for no sales
+- [ ] **Join promotion attributes:** Price-change fields for M5, real promotion fields for the companion data
+- [x] **Join holiday attributes:** Events and SNAP days per week
+- [x] **Preserve target definitions:** units_sold is never filled, capped or smoothed
+
+## Phase 6: Exploratory Analysis
+
+### Demand Patterns
+
+- [ ] **Plot weekly sales trends:** Total, department and store lines
+- [ ] **Compare product demand levels:** Volume distribution and Pareto curve
+- [ ] **Measure zero-sales frequency:** Share of zero weeks per series
+- [ ] **Inspect seasonal patterns:** Week-of-year profile by department
+- [ ] **Identify intermittent demand:** Classify by demand interval and variability
+- [ ] **Examine store-level variation:** Level and mix per store
+
+### Business Drivers
+
+- [ ] **Compare promoted and regular sales:** Companion data, same product, fully stocked days only
+- [ ] **Measure holiday effects:** Event weeks against nearby weeks
+- [ ] **Analyze price variation:** Frequency and size of price changes
+- [ ] **Inspect stockout periods:** Real stockout hours in the companion data. Possible stockouts in M5, with start, end, length and frequency *(adapted)*
+- [ ] **Compare product categories:** The 3 FOODS departments
+- [ ] **Test regional differences:** California, Texas, Wisconsin
+
+## Phase 7: Feature Engineering
+
+### Time Features
+
+- [ ] **Week of year:** From dim_week
+- [ ] **Month of year:** Month of the week's first day
+- [ ] **Holiday proximity:** Weeks to and since the nearest event
+- [ ] **Days since launch:** Weeks since the first week with a price *(adapted)*
+- [ ] **Lagged demand:** 1, 2, 3, 4, 8, 13 and 52 weeks back from the origin
+- [ ] **Rolling demand summaries:** Mean, spread and zero share over 4, 13, 26 weeks
+
+### Commercial Features
+
+- [ ] **Promotion indicators:** Price-change fields in M5, real flag in the companion data *(adapted)*
+- [ ] **Discount depth:** Gap to the 13-week high in M5, real discount in the companion data
+- [ ] **Regular price:** Highest price over the previous 13 weeks *(adapted)*
+- [ ] **Product category:** Department
+- [ ] **Store attributes:** Store, state and sales-based size
+- [ ] **Availability indicators:** On-sale flag and weeks since last sale *(adapted)*
+
+## Phase 8: Forecast Design
+
+### Forecast Definition
+
+- [x] **Define target quantity:** Units sold per week
+- [x] **Choose weekly aggregation:** Saturday to Friday
+- [x] **Select forecast horizon:** 1 to 4 weeks, each scored separately
+- [x] **Set forecast origin dates:** Weeks 241 to 261 for validation, 265 to 273 for test
+- [x] **Define product-store unit:** item_id and store_id
+- [ ] **Prevent future information leakage:** Five rules in PLAN.md and an automated test
+
+### Validation Strategy
+
+- [x] **Use chronological splits:** Train, then validation, then test
+- [x] **Create rolling forecast origins:** 6 validation and 3 test origins
+- [x] **Reserve a final test period:** Last 12 weeks, scored once
+- [x] **Match evaluation horizon:** Each window is 4 weeks, the same as the horizon
+- [x] **Compare against seasonal baselines:** Same week last year in every results table
+- [x] **Record split boundaries:** Stored in config.yaml
+
+## Phase 9: Baseline Models
+
+### Simple Forecasts
+
+- [x] **Last observed week:** Repeat the origin week
+- [x] **Recent moving average:** Mean of the last 4 weeks
+- [x] **Seasonal naive forecast:** Same week 52 weeks earlier
+- [x] **Category median forecast:** Department median within the store
+- [x] **Store-product average:** Mean of all history up to the origin
+- [x] **Zero-demand baseline:** Always zero, as a check on sparse items
+
+### Baseline Evaluation
+
+- [x] **Calculate mean absolute error:** MAE in units
+- [x] **Calculate root mean squared error:** RMSE in units
+- [x] **Calculate weighted absolute error:** WAPE, the main metric
+- [x] **Measure forecast bias:** Total forecast minus actual, over actual
+- [x] **Compare segment performance:** Department, store, horizon, demand type
+- [ ] **Document baseline limitations:** One paragraph in the results notes
+
+## Phase 10: Advanced Modeling
+
+### Model Candidates
+
+- [ ] **Regularized regression:** Ridge
+- [ ] **Gradient-boosted trees:** LightGBM, the expected main candidate
+- [ ] **Random forest regression:** Sample of series
+- [ ] **Exponential smoothing:** Smooth series
+- [ ] **Seasonal autoregressive models:** Seasonal ARIMA on 30 department-store totals *(adapted)*
+- [ ] **Intermittent-demand methods:** Croston, SBA and TSB, against the zero-demand baseline
+
+### Training Process
+
+- [ ] **Build reproducible pipelines:** One training script with fixed seeds
+- [ ] **Fit preprocessing on training data:** Refit at every origin
+- [ ] **Tune within chronological validation:** 6 validation windows only
+- [ ] **Track model configurations:** One row per run in experiments.csv
+- [ ] **Save fitted model artifacts:** models folder, named by run
+- [ ] **Record package versions:** Saved with each run
+
+## Phase 11: Forecast Evaluation
+
+### Error Analysis
+
+- [ ] **Compare errors by horizon:** Weeks 1, 2, 3 and 4
+- [ ] **Compare errors by product:** WAPE and volume together
+- [ ] **Compare errors by store:** 10 stores and 3 states
+- [ ] **Analyze underforecasting:** Units short, by segment
+- [ ] **Analyze overforecasting:** Units in excess, by segment
+- [ ] **Inspect extreme misses:** Review the 20 largest by hand
+
+### Business Metrics
+
+- [ ] **Estimate stockout exposure:** Simulated lost units and percentage of demand unmet *(simulated or assumed)*
+- [ ] **Estimate excess inventory:** Simulated units above need *(simulated or assumed)*
+- [ ] **Calculate service-level impact:** Simulated fill rate *(simulated or assumed)*
+- [ ] **Quantify inventory cost:** Assumed holding and shortage costs *(simulated or assumed)*
+- [ ] **Compare planning scenarios:** Fixed rule, baseline, model
+- [ ] **State metric assumptions:** assumptions.md, repeated in the report
+
+## Phase 12: Inventory Decisions
+
+### Replenishment Logic
+
+- [x] **Define lead-time assumptions:** 2 weeks, tested at 1 and 3 *(simulated or assumed)*
+- [x] **Set safety-stock policies:** z-score times the spread of total forecast error over lead time plus review week
+- [ ] **Calculate reorder points:** Expected need over lead time plus safety stock
+- [x] **Model order constraints:** Weekly ordering and case packs *(simulated or assumed)*
+- [x] **Account for minimum quantities:** Minimum order per product *(simulated or assumed)*
+- [ ] **Compare forecast-based policies:** Same weeks and same starting stock
+
+### Scenario Analysis
+
+- [ ] **Simulate demand shocks:** Demand up and down 20% *(simulated or assumed)*
+- [ ] **Test promotion changes:** Apply the uplift range measured in the companion data *(simulated or assumed)*
+- [ ] **Vary lead times:** 1, 2 and 3 weeks *(simulated or assumed)*
+- [ ] **Adjust service-level targets:** 90%, 95% and 98%
+- [ ] **Compare policy outcomes:** Service level against inventory cost
+- [ ] **Report uncertainty ranges:** Low, middle and high for each result
+
+## Phase 13: Communication
+
+### Stakeholder Deliverables
+
+- [ ] **Write an executive summary:** One page
+- [ ] **Explain forecast limitations:** Sales are not demand, simulated stock, old data
+- [ ] **Present key business findings:** 5 to 8 findings from Phase 6
+- [ ] **Show representative forecast charts:** Good, typical and poor examples
+- [ ] **Recommend replenishment actions:** By product group, with the reason
+- [ ] **Separate evidence from assumptions:** A dedicated table in the report
+
+### Visualization
+
+- [ ] **Plot actual and predicted demand:** Selected products and department totals
+- [ ] **Show forecast intervals:** 80% band
+- [ ] **Highlight promotion periods:** Price-change and event weeks in M5, promotions in the companion data
+- [ ] **Display error by segment:** Department, store, demand type
+- [ ] **Compare baseline and candidate:** WAPE side by side
+- [ ] **Annotate unusual demand events:** Holidays and possible stockouts
+
+## Phase 14: Reproducibility
+
+### Project Organization
+
+- [x] **Separate raw and processed data:** data/raw, data/interim, data/processed
+- [x] **Version analysis scripts:** Git, with a commit for each phase
+- [x] **Store configuration settings:** config/config.yaml
+- [x] **Document environment dependencies:** requirements.txt and a lock file
+- [x] **Provide data dictionary:** docs/data_dictionary.md
+- [x] **Include setup instructions:** README.md
+
+### Quality Assurance
+
+- [x] **Add transformation tests:** Totals, unique keys and leakage
+- [ ] **Validate forecast output ranges:** No negative, missing or extreme values
+- [ ] **Re-run the full workflow:** One command
+- [ ] **Check results from a clean setup:** New folder and new environment
+- [ ] **Review chart labels and units:** Checklist before the report is final
+- [ ] **Archive final project artifacts:** Tagged version with model, metrics and report

@@ -1,0 +1,109 @@
+"""Charts and the short results report."""
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from .config import FIGURES, REPORTS, md_table
+
+INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
+BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#b8b8b8"
+plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": MUTED, "xtick.color": MUTED,
+                     "ytick.color": MUTED, "axes.edgecolor": GRID, "axes.spines.top": False,
+                     "axes.spines.right": False, "axes.titlelocation": "left", "axes.titlesize": 12,
+                     "axes.titleweight": "bold", "legend.frameon": False, "figure.dpi": 100})
+
+
+def _save(fig, name):
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / name, dpi=200)
+    plt.close(fig)
+
+
+def baseline_chart(overall: pd.DataFrame, name: str, stores: str):
+    d = overall.sort_values("wape", ascending=False)
+    fig, ax = plt.subplots(figsize=(8, 3.4))
+    best = d["wape"].min()
+    ax.barh(d["model"], d["wape"] * 100, height=0.6,
+            color=[BLUE if v == best else GRAY for v in d["wape"]])
+    for y, v in enumerate(d["wape"] * 100):
+        ax.text(v + 1, y, f"{v:.1f}%", va="center", color=INK)
+    ax.set_xlabel("WAPE: total error as a share of units sold (lower is better)")
+    ax.set_xlim(0, d["wape"].max() * 112)
+    ax.tick_params(length=0)
+    ax.set_title(f"Forecast error of six simple methods, {stores}")
+    _save(fig, name)
+
+
+def forecast_chart(results: pd.DataFrame, model: str, weeks: pd.Series, examples: list, name: str):
+    r = results[results["model"] == model]
+    panels = [("All food products", r)] + [
+        (f"{i} ({kind} seller)", r[(r["item_id"] == i) & (r["store_id"] == s)]) for i, s, kind in examples]
+    fig, axes = plt.subplots(2, 2, figsize=(10, 6))
+    for ax, (title, d) in zip(axes.flat, panels):
+        t = d.groupby("week")[["actual", "forecast"]].sum()
+        x = weeks.loc[t.index]
+        ax.plot(x, t["actual"], color=INK, lw=2, label="Actual")
+        ax.plot(x, t["forecast"], color=BLUE, lw=2, label=f"Forecast ({model})")
+        ax.set_ylim(0, max(t.max().max() * 1.15, 1))
+        ax.set_title(title, fontsize=10)
+        ax.set_ylabel("Units per week")
+        ax.yaxis.grid(True, color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator())
+        ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b %Y"))
+        ax.tick_params(axis="x", labelsize=8)
+    axes.flat[0].legend(loc="lower left", fontsize=9)
+    _save(fig, name)
+
+
+def policy_chart(policies: pd.DataFrame, name: str, stores: str):
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    for policy, color, marker in (("4-week average", BLUE, "o"), ("Fixed rule", ORANGE, "s")):
+        d = policies[policies["policy"] == policy].sort_values("weeks_of_stock")
+        ax.plot(d["weeks_of_stock"], d["unmet_demand"] * 100, color=color, lw=2, marker=marker, ms=8,
+                label="Orders from the 4-week average forecast" if policy == "4-week average"
+                else "Fixed rule, never updated")
+        for _, p in d.iterrows():
+            ax.annotate(p["setting"], (p["weeks_of_stock"], p["unmet_demand"] * 100),
+                        xytext=(7, 7), textcoords="offset points", fontsize=8, color=MUTED)
+    ax.set_ylim(0, policies["unmet_demand"].max() * 115)
+    ax.margins(x=0.15)
+    ax.grid(True, color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Average stock held, in weeks of demand")
+    ax.set_ylabel("Demand not met (%)")
+    ax.set_title(f"Simulated stock against missed demand, {stores}")
+    ax.legend(loc="upper right")
+    _save(fig, name)
+
+
+def pct(x: float) -> str:
+    return f"{x:.1%}"
+
+
+def score_table(scores: pd.DataFrame, key: str, title: str) -> str:
+    # Weeks ahead and windows read best in time order. Everything else is best first.
+    order = key if key in ("horizon", "origin") else "wape"
+    d = scores[[key, "wape", "bias", "mae", "rmse"]].sort_values(order)
+    d = d.assign(wape=d["wape"].map(pct), bias=d["bias"].map("{:+.1%}".format),
+                 mae=d["mae"].map("{:.2f}".format), rmse=d["rmse"].map("{:.2f}".format))
+    d.columns = [title, "WAPE", "Bias", "MAE (units)", "RMSE (units)"]
+    return md_table(d)
+
+
+def policy_table(policies: pd.DataFrame) -> str:
+    return md_table(pd.DataFrame({
+        "Policy": policies["policy"], "Setting": policies["setting"],
+        "Units short": policies["lost_units"].map("{:,.0f}".format),
+        "Demand not met": policies["unmet_demand"].map(pct),
+        "Weeks without a stockout": policies["weeks_without_stockout"].map(pct),
+        "Average stock (weeks of demand)": policies["weeks_of_stock"].map("{:.1f}".format),
+        "Holding cost": policies["holding_cost"].map("${:,.0f}".format),
+        "Lost margin": policies["lost_margin"].map("${:,.0f}".format)}))
+
+
+def write(text: str, name: str) -> None:
+    (REPORTS / name).write_text(text, encoding="utf-8")

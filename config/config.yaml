@@ -1,0 +1,63 @@
+# Project settings. See PLAN.md for the reasons behind them.
+project:
+  name: retail-demand-forecasting
+  random_seed: 42
+
+scope:
+  category: FOODS
+  stores: [CA_1, CA_2, CA_3, CA_4, TX_1, TX_2, TX_3, WI_1, WI_2, WI_3]
+  dev_stores: [CA_1]        # use while building, then switch to all stores
+
+calendar:
+  first_date: 2011-01-29
+  last_complete_week_end: 2016-05-20
+  complete_weeks: 277       # Saturday to Friday
+
+forecast:
+  target: units_sold
+  unit: [item_id, store_id]
+  horizon_weeks: 4
+  quantiles: [0.1, 0.5, 0.9]
+
+# An origin is the last week known when the forecast is made.
+splits:
+  validation_origins: [241, 245, 249, 253, 257, 261]   # scores weeks 242 to 265
+  test_origins: [265, 269, 273]                        # scores weeks 266 to 277
+  tuning_origins: [241, 253]                           # first-pass tuning only
+
+tuning:
+  stores: [CA_1, TX_2]
+  max_settings: 20
+  full_runs: 3
+
+features:
+  lags: [1, 2, 3, 4, 8, 13, 52]
+  rolling_windows: [4, 13, 26]
+  regular_price_window: 13
+  use_future_prices: true   # also report results with false
+
+metrics:
+  primary: wape
+  secondary: [mae, rmse, bias]
+
+targets:
+  max_abs_bias: 0.05
+  interval_coverage: [0.75, 0.85]
+
+companion:
+  dataset: FreshRetailNet-50K
+  use_for: [promotions, stockouts]
+
+inventory:                  # placeholders, see docs/assumptions.md
+  simulation_weeks: [242, 277]
+  forecast_refresh_weeks: 1
+  refit_every_weeks: 4
+  review_weeks: 1
+  lead_time_weeks: {base: 2, test: [1, 2, 3]}
+  service_level: {base: 0.95, test: [0.90, 0.95, 0.98]}
+  gross_margin: {base: 0.30, test: [0.20, 0.30, 0.40]}
+  holding_rate_per_year: {base: 0.25, test: [0.15, 0.25, 0.35]}
+  lost_sale_margin_multiple: {base: 1.0, test: [1.0, 1.5, 2.0]}
+  case_pack: {base: 6, test: [1, 6, 12]}
+  min_order_cases: {base: 1, test: [1, 2]}
+  demand_shock: [-0.20, 0.20]

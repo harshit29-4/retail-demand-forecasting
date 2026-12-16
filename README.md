@@ -1,0 +1,63 @@
+# Retail Demand Forecasting
+
+Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
+
+**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. Next are the exploratory analysis and the LightGBM model.
+
+## Start here
+
+- [PLAN.md](PLAN.md): the full plan, phase by phase
+- [reports/one_store_report.md](reports/one_store_report.md): first results
+- [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
+- [docs/research_findings.md](docs/research_findings.md): research, trial results and sources
+- [docs/roadmap_checklist.md](docs/roadmap_checklist.md): all 168 roadmap topics, to tick off
+- [docs/data_sources.md](docs/data_sources.md): the dataset, license and version record
+- [docs/assumptions.md](docs/assumptions.md): what we assume and why
+- [config/config.yaml](config/config.yaml): scope, splits and settings
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `config/` | Project settings |
+| `data/raw/` | Original files, never edited |
+| `data/interim/` | DuckDB database and partly processed tables |
+| `data/processed/` | Final weekly dataset |
+| `docs/` | Sources, assumptions, data dictionary |
+| `sql/` | Table definitions and checks |
+| `src/demand_forecast/` | Python code |
+| `notebooks/` | Analysis notebooks |
+| `models/` | Saved models |
+| `outputs/forecasts/`, `outputs/metrics/` | Forecasts and scores |
+| `reports/`, `reports/figures/` | Reports and charts |
+| `tests/` | Automated tests |
+
+Git ignores the contents of `data/`, `models/` and `outputs/forecasts/`.
+
+## Setup (Windows PowerShell)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.lock.txt
+```
+
+## Run
+
+```powershell
+python run_pipeline.py
+```
+
+This downloads the data if needed, checks it, and rebuilds every table and chart for store CA_1. Add `--all-stores` for all 10 stores. Each run replaces the database and weekly dataset with the stores it covers.
+
+Run the tests with:
+
+```powershell
+python -m pytest
+```
+
+## Data credit
+
+FreshRetailNet-50K by Dingdong-Inc, [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0.
+
+M5 Forecasting Accuracy dataset, [Zenodo record 12636070](https://zenodo.org/records/12636070), taken from the Kaggle M5 competition. Used here for non-commercial learning. The raw files are not included in this repository.
