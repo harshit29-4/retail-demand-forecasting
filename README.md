@@ -6,6 +6,7 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 
 ## Start here
 
+- [HANDOFF.md](HANDOFF.md): current state, numbers so far and known traps
 - [PLAN.md](PLAN.md): the full plan, phase by phase
 - [reports/one_store_report.md](reports/one_store_report.md): first results
 - [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
