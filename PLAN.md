@@ -15,6 +15,20 @@ The project answers four questions:
 3. Which products are most at risk of running out or being overstocked?
 4. How much stock should each store order, and what does a higher service level cost?
 
+**This is a data analyst project.** The forecast is one part of it. The work a reader should remember is the analysis: clean data, SQL, findings, KPIs, a dashboard and a clear recommendation. The table shows where each piece is made.
+
+| Data analyst deliverable | Where | State on 16 December 2026 |
+|---|---|---|
+| SQL data model and checks | Phases 3 to 5, `sql/`, `reports/data_quality_report.md` | Done |
+| Exploratory analysis with findings | Phase 6, three notebooks, two reports, 15 findings | Done |
+| Measuring forecast error for the business | Phases 9 to 11 | Final test to do |
+| SQL analysis and KPIs | Phase 13, `sql/04_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
+| Stock decisions and scenarios | Phase 12 | First version |
+| Dashboard | Phase 13 | To do. Was optional, now required |
+| Executive summary and story | Phase 13 | To do |
+
+No more model work is planned after Phase 11.
+
 **Who uses it:** a replenishment planner (weekly order quantities), a category manager (promotion and range decisions) and an operations lead (service level against inventory cost).
 
 ## 2. Decisions already made
@@ -210,6 +224,7 @@ Work from simple to complex, and stop adding complexity when validation stops im
 ### Phase 11: Forecast evaluation
 
 - Run the final test once.
+- Report the error at every planning level: product in a store, product, department in a store, store, and total, for single weeks and 4-week totals.
 - Break errors down by horizon, product, store, department and demand type. Separate under-forecasting from over-forecasting.
 - Review the 20 largest misses by hand and note the likely cause of each.
 - Check interval coverage.
@@ -240,9 +255,11 @@ The simulation treats recorded sales as true demand, so it is best used to compa
 - Write a full report with a section that separates evidence from assumptions.
 - Make the core charts: actual against forecast with intervals and price-change or event weeks marked, error by segment, baseline against model, and service level against cost.
 - List the high-risk products with a suggested action for each.
-- Optional: a small dashboard for choosing a store and product.
-- **Output:** `reports/executive_summary.md`, `reports/final_report.md`, `reports/figures/`
-- **Done when:** someone outside the project can read the summary and state the recommendation.
+- **KPIs in SQL** (`sql/04_kpis.sql`), each with a written definition and an owner in `docs/kpi_definitions.md`: units and sales value, growth against last year, share of sales by department and store, product-weeks with no sales, price changes, forecast error and bias by planning level, simulated demand not met, and weeks of stock held. Use window functions, common table expressions and joins on the star schema, and check the totals against Phase 4.
+- **A dashboard, required.** Four pages: overview (KPIs and trend), sales insights (store, department, SNAP, events, prices), forecast (actual against forecast with the range, error by level) and stock (service level against stock, list of products at risk). Filters for state, store and department. It reads small summary files and never the raw M5 data.
+- **Tell one story:** what happened to sales, why, what will sell next, what to order, and what it is worth. Lead with the business answer. Keep the model to one section.
+- **Output:** `sql/04_kpis.sql`, `docs/kpi_definitions.md`, `dashboard/`, `reports/executive_summary.md`, `reports/final_report.md`, `reports/figures/`
+- **Done when:** someone outside the project can read the summary and state the recommendation, and can answer "which store and department need attention?" from the dashboard alone.
 
 ### Phase 14: Reproducibility
 
@@ -263,10 +280,10 @@ Work on this from Phase 0. The final pass is:
 | M2: Insight | 6 | Findings with charts |
 | M3: Score to beat | 7 to 9 | Working backtest and baseline results |
 | M4: Final model | 10 to 11 | Frozen model, test result and error analysis |
-| M5: Business value | 12 to 13 | Inventory scenarios, report and executive summary |
+| M5: Business value | 12 to 13 | Inventory scenarios, KPIs in SQL, dashboard, report and executive summary |
 | M6: Portfolio-ready | 14 | Reproducible repository |
 
-If the project needs to be cut short, M3 plus a short report is already a complete piece of analysis. Cut random forest, seasonal ARIMA and the dashboard first.
+If the project needs to be cut short, M3 plus a short report is already a complete piece of analysis. The dashboard, KPIs and executive summary are not to be cut.
 
 ## 6. What could stop us, and the way around it
 

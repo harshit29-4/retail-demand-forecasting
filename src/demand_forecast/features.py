@@ -28,6 +28,7 @@ class Panel:
     calendar: pd.DataFrame               # indexed by week, known in advance
     zero_run: np.ndarray                 # weeks without a sale up to and including this week
     level_before: np.ndarray             # average weekly sales in the 13 weeks before the current zero run
+    daily: np.ndarray | None = None      # units per day, 7 columns per week. Only needed for daily_features
 
     @property
     def last_week(self) -> int:
@@ -77,7 +78,8 @@ def build_panel(weekly: pd.DataFrame, last_week: int) -> Panel:
 def cut(panel: Panel, week: int) -> Panel:
     """The same panel as it looked at the end of `week`."""
     return Panel(panel.keys, panel.sales[:, :week], panel.price[:, :week], panel.calendar,
-                 panel.zero_run[:, :week], panel.level_before[:, :week])
+                 panel.zero_run[:, :week], panel.level_before[:, :week],
+                 None if panel.daily is None else panel.daily[:, :7 * week])
 
 
 def row_mean(x: np.ndarray) -> np.ndarray:
@@ -162,6 +164,46 @@ def origin_features(full: Panel, origin: int, rule: str = "unlikely") -> pd.Data
     f["weeks_since_price_change"] = np.minimum(since, 104)
     f["last_price_cut"], f["last_price_rise"] = np.minimum(size, 0), np.maximum(size, 0)
     f["price_vs_department"] = ratio(now, pd.Series(now).groupby(store_dept).transform("median").to_numpy())
+    return pd.DataFrame({c: np.asarray(v, np.float32) for c, v in f.items()})
+
+
+def load_daily(keys: pd.DataFrame, last_week: int) -> np.ndarray:
+    """Units per day from the raw file, in the order of `keys`. Later days are never read. Day 1 is a Saturday, the start of week 1."""
+    days = [f"d_{i}" for i in range(1, 7 * last_week + 1)]
+    d = pd.read_csv(RAW / "m5" / "sales_train_evaluation.csv", usecols=["item_id", "store_id", *days], dtype={c: np.float32 for c in days})
+    return d.set_index(["item_id", "store_id"]).loc[pd.MultiIndex.from_frame(keys[["item_id", "store_id"]]), days].to_numpy(np.float32)
+
+
+DAILY = [*[f"day_{i}" for i in range(1, 8)], "days_since_sale", "zero_days_28", "last_3_days_vs_usual", "weekend_share"]
+NEARBY = ["state_mean_1", "state_mean_4", "others_mean_1", "others_mean_4", "others_shift"]
+
+
+def daily_features(full: Panel, origin: int) -> pd.DataFrame:
+    """The last days before the forecast. day_1 is the origin week's Friday."""
+    d = cut(full, origin).daily
+    f = {f"day_{i}": d[:, -i] for i in range(1, 8)}
+    sold = d[:, -182:] > 0
+    f["days_since_sale"] = np.where(sold.any(1), sold[:, ::-1].argmax(1), 182)
+    f["zero_days_28"] = (d[:, -28:] == 0).mean(1)
+    weeks = d[:, -35:].reshape(len(d), 5, 7)
+    f["last_3_days_vs_usual"] = ratio(weeks[:, 4, 4:].sum(1), weeks[:, :4, 4:].sum(2).mean(1))
+    recent = d[:, -56:].reshape(len(d), 8, 7).sum(1)
+    f["weekend_share"] = ratio(recent[:, :2].sum(1), recent.sum(1))
+    return pd.DataFrame({c: np.asarray(v, np.float32) for c, v in f.items()})
+
+
+def nearby_features(full: Panel, origin: int) -> pd.DataFrame:
+    """Recent sales of the same product in its state, and in all the other stores."""
+    p = cut(full, origin)
+    item, state = (pd.factorize(p.keys[c])[0] for c in ("item_id", "state_id"))
+    f = {}
+    for n in (1, 4):
+        m = row_mean(p.sales[:, -n:])
+        f[f"state_mean_{n}"] = group_mean(m, item * 10 + state)
+        ok = ~np.isnan(m)
+        total, count = np.bincount(item, np.nan_to_num(m))[item] - np.nan_to_num(m), np.bincount(item, ok)[item] - ok
+        f[f"others_mean_{n}"] = ratio(total, count.astype(float))
+    f["others_shift"] = ratio(f["others_mean_1"], f["others_mean_4"])
     return pd.DataFrame({c: np.asarray(v, np.float32) for c, v in f.items()})
 
 

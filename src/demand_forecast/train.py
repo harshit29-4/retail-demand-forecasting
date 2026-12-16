@@ -3,7 +3,9 @@
 One model per week ahead (direct forecasts). Scores use the shared backtest and validation weeks only.
 
 python -m demand_forecast.train screen                    try feature sets on 2 stores and 2 windows
+python -m demand_forecast.train wide "setting name" ...   like screen, but the features can see all 10 stores
 python -m demand_forecast.train full "setting name" ...   score settings on every store and window
+                                                          add origins=241,245,249 to score only some windows per run
 python -m demand_forecast.train tables                    split the saved forecasts by segment (run "full" first)
 python -m demand_forecast.train report                    rewrite reports/model_first_version.md from the saved tables
 """
@@ -19,7 +21,8 @@ import pandas as pd
 from . import backtest, report
 from .baselines import BASELINES
 from .config import METRICS, PROCESSED, last_validation_week, load_config, md_table
-from .features import CATEGORICAL, FIRST_ORIGIN, build_panel, cut, gap_weeks, line_scale, origin_features, ratio, target_features
+from .features import (CATEGORICAL, DAILY, FIRST_ORIGIN, NEARBY, build_panel, cut, daily_features, gap_weeks, line_scale, load_daily,
+                       nearby_features, origin_features, ratio, target_features)
 
 EXPERIMENTS = METRICS / "experiments.csv"
 # 63 bins and a rate of 0.1 train about 3 times faster than 255 and 0.05, for almost the same error
@@ -44,7 +47,7 @@ GAPS = ["clean_mean_4", "clean_mean_13", "clean_mean_26", "clean_mean_52", "week
 FUTURE = ["target_price", "target_price_change"]
 LEVELS = ["lag_1", "lag_2", "lag_3", "lag_4", "lag_8", "lag_13", "lag_52", "mean_4", "mean_13", "mean_26", "mean_52", "std_4",
           "std_13", "std_26", "clean_mean_4", "clean_mean_13", "clean_mean_26", "clean_mean_52", "level_before_gap",
-          "item_mean_4", "item_mean_13"]
+          "item_mean_4", "item_mean_13", *[f"day_{i}" for i in range(1, 8)], "state_mean_1", "state_mean_4", "others_mean_1", "others_mean_4"]
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,10 @@ class Setting:
     half_life: int = 0                   # weeks after which a training week counts half. 0 means all weeks count the same
     seed: int = 42
     params: tuple = ()                   # LightGBM settings that differ from PARAMS, as (name, value) pairs
+
+
+FINE = (("max_bin", 255), ("learning_rate", 0.04), ("num_iterations", 600))
+TYPICAL = (("objective", "l1"),)
 
 
 def settings() -> dict[str, Setting]:
@@ -83,6 +90,15 @@ def settings() -> dict[str, Setting]:
         Setting("Scaled, Tweedie power 1.1", tuple(all_features), scaled=True, params=(("tweedie_variance_power", 1.1),)),
         Setting("Scaled, Tweedie power 1.4", tuple(all_features), scaled=True, params=(("tweedie_variance_power", 1.4),)),
         Setting("Scaled, smaller trees", tuple(all_features), scaled=True, params=(("num_leaves", 63), ("min_data_in_leaf", 300))),
+        # Error reduction round, see docs/error_reduction_rules.md
+        Setting("Daily sales", tuple(all_features + DAILY), scaled=True),
+        Setting("Daily sales and nearby stores", tuple(all_features + DAILY + NEARBY), scaled=True),
+        Setting("Finer training", tuple(all_features), scaled=True, params=FINE),
+        Setting("Daily sales, nearby stores, finer training, seed 1", tuple(all_features + DAILY + NEARBY), scaled=True, params=FINE, seed=1),
+        Setting("Daily sales, nearby stores, finer training, seed 2", tuple(all_features + DAILY + NEARBY), scaled=True, params=FINE, seed=2),
+        Setting("Trained for the typical miss", tuple(all_features), scaled=True, params=TYPICAL),
+        Setting("Daily sales, nearby stores, finer training", tuple(all_features + DAILY + NEARBY), scaled=True, params=FINE),
+        Setting("Daily sales, nearby stores, typical miss", tuple(all_features + DAILY + NEARBY), scaled=True, params=TYPICAL),
     ]
     return {x.name: x for x in s}
 
@@ -91,7 +107,13 @@ class FeatureStore:
     """Builds each origin's features once and keeps them. Each block is made from data cut at its own origin."""
 
     def __init__(self, panel, future_price: bool = True):
-        self.panel, self._origin, self._target, self._future_price = panel, {}, {}, future_price
+        self.panel, self._origin, self._target, self._future_price, self._extra = panel, {}, {}, future_price, {}
+
+    def extra(self, origin: int) -> pd.DataFrame:
+        """Daily and nearby-store features, built only for versions that use them."""
+        if origin not in self._extra:
+            self._extra[origin] = pd.concat([daily_features(self.panel, origin), nearby_features(self.panel, origin)], axis=1)
+        return self._extra[origin]
 
     def get(self, origin: int, horizon: int, rule: str) -> pd.DataFrame:
         if (origin, rule) not in self._origin:
@@ -104,6 +126,8 @@ class FeatureStore:
 def design(store: FeatureStore, s: Setting, origin: int, horizon: int) -> tuple[np.ndarray, np.ndarray]:
     """Model inputs for one origin, and each line's scale."""
     f = store.get(origin, horizon, s.rule)
+    if set(s.columns) & set(DAILY + NEARBY):
+        f = pd.concat([f, store.extra(origin)], axis=1)
     scale = line_scale(f)
     x = f[list(s.columns)].to_numpy(np.float32)
     if s.scaled:
@@ -137,6 +161,10 @@ def input_names(s: Setting) -> list[str]:
 def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, rounds: int = ROUNDS, lines: np.ndarray | None = None) -> lgb.Booster:
     xs, ys, scales, weights = map(list, zip(*training_blocks(store, s, origin, horizon, lines)))
     names = input_names(s)
+    if dict(s.params).get("objective") == "l1":                       # works on sales relative to the scale, weighted so that units count
+        x, y, scale, weight = (np.concatenate(v) for v in (xs, ys, scales, weights))
+        data = lgb.Dataset(x, y / scale, weight=weight * scale, feature_name=names, categorical_feature=[c for c in CATEGORICAL if c in names])
+        return lgb.train({**PARAMS, **dict(s.params), "seed": s.seed}, data, rounds)
     data = lgb.Dataset(np.concatenate(xs), np.concatenate(ys), feature_name=names,
                        categorical_feature=[c for c in CATEGORICAL if c in names],
                        weight=np.concatenate(weights) if s.half_life else None,
@@ -145,15 +173,15 @@ def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, rounds: int 
     return lgb.train({**PARAMS, **dict(s.params), "seed": s.seed}, data, rounds)
 
 
-def forecaster(store: FeatureStore, s: Setting, keep: dict | None = None):
+def forecaster(store: FeatureStore, s: Setting, keep: dict | None = None, lines: np.ndarray | None = None):
     """A model for backtest.run_backtest. It takes the origin from the history it is given."""
     def model(history, dept, horizon):
         origin = int(history.columns[-1])
         out = []
         for h in range(1, horizon + 1):
-            booster = fit(store, s, origin, h)
+            booster = fit(store, s, origin, h, lines=lines)
             x, scale = design(store, s, origin, h)
-            p = booster.predict(x) * (scale if s.scaled else 1)       # predict leaves the starting level out
+            p = np.maximum(booster.predict(x), 0) * (scale if s.scaled else 1)       # predict leaves the starting level out
             out.append(np.where(np.isnan(history.iloc[:, -1]), np.nan, p))
             if keep is not None:
                 keep[origin, h] = booster
@@ -178,25 +206,57 @@ def log_experiment(s: Setting, results: pd.DataFrame, stage: str, seconds: float
     return row
 
 
+def save_validation(r: pd.DataFrame) -> pd.DataFrame:
+    """Add scored windows to model_validation.parquet. A repeated version and window replaces its old rows."""
+    path = FORECASTS / "model_validation.parquet"
+    if path.exists():
+        old = pd.read_parquet(path)
+        new = pd.MultiIndex.from_frame(r[["model", "origin"]].drop_duplicates())
+        r = pd.concat([old[~pd.MultiIndex.from_frame(old[["model", "origin"]]).isin(new)], r], ignore_index=True)
+    r.to_parquet(path.with_suffix(".part"), index=False)              # a cut-off write cannot damage the saved file
+    path.with_suffix(".part").replace(path)
+    return r
+
+
 def run(stage: str, chosen: list[Setting], stores: list[str] | None, origins: list[int], keep: dict | None = None) -> pd.DataFrame:
     cfg = load_config()
     last = last_validation_week(cfg)                                  # the test weeks never enter memory
     weekly = pd.read_parquet(PROCESSED / "weekly_sales.parquet", filters=[("week", "<=", last)])
-    if stores:
+    if stores and stage != "wide":
         weekly = weekly[weekly["store_id"].isin(stores)]
     elif weekly["store_id"].nunique() < len(cfg["scope"]["stores"]):
         raise SystemExit("The weekly dataset does not hold all stores. Run: run_pipeline.py --all-stores")
     sales, info = backtest.sales_matrix(weekly, last)
-    store = FeatureStore(build_panel(weekly, last))
+    panel = build_panel(weekly, last)
+    if any(set(s.columns) & set(DAILY) for s in chosen):
+        panel.daily = load_daily(panel.keys, last)
+    store = FeatureStore(panel)
+    lines = sales.index.get_level_values("store_id").isin(stores) if stage == "wide" else None
+    # Demand type is always judged at the first validation window, whichever windows this run covers
+    kind = backtest.demand_type(sales, min(cfg["splits"]["validation_origins"]))
+    typed = lambda r: r.assign(demand_type=kind.loc[pd.MultiIndex.from_frame(r[["item_id", "store_id"]])].to_numpy())
+    scored = lambda r: typed(r if lines is None else r[r["store_id"].isin(stores)])
     parts = [backtest.run_backtest(sales, info, {"4-week average": BASELINES["4-week average"]}, origins, 4)]
+    parts[0] = scored(parts[0])
     b = backtest.score(parts[0], ["model"]).iloc[0]
     print(f"{'4-week average':48s} WAPE {b['wape']:.4f}  bias {b['bias']:+.4f}", flush=True)
     for s in chosen:
         start = time.time()
-        r = backtest.run_backtest(sales, info, {s.name: forecaster(store, s, keep)}, origins, 4)
-        row = log_experiment(s, r, stage, time.time() - start)
-        print(f"{s.name:48s} WAPE {row['wape']:.4f}  bias {row['bias']:+.4f}  slow {row['wape_slow']:.4f} {row['bias_slow']:+.4f}  "
-              f"{row['seconds']}s", flush=True)
+        done = []
+        for o in origins:
+            begin = time.time()
+            w = scored(backtest.run_backtest(sales, info, {s.name: forecaster(store, s, keep, lines)}, [o], 4))
+            w["seconds"] = time.time() - begin
+            if stage == "full":                                       # saved window by window, so a cut-off run loses little
+                save_validation(w)
+                print(f"  window {o} saved", flush=True)
+            done.append(w)
+        r = pd.concat(done, ignore_index=True)
+        seconds = time.time() - start
+        if stage != "full":
+            log_experiment(s, r, stage, seconds)
+        t = backtest.score(r, ["model"]).iloc[0]
+        print(f"{s.name:48s} WAPE {t['wape']:.4f}  bias {t['bias']:+.4f}  {seconds:.0f}s", flush=True)
         parts.append(r)
     return pd.concat(parts, ignore_index=True)
 
@@ -320,24 +380,26 @@ Every number comes from `outputs/metrics/model_segments.csv`, `model_gap_check.c
 
 def main() -> None:
     cfg, known = load_config(), settings()
-    stage, names = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    stage, names = (sys.argv[1] if len(sys.argv) > 1 else ""), [a for a in sys.argv[2:] if not a.startswith("origins=")]
+    every = cfg["splits"]["validation_origins"]
+    some = [int(o) for a in sys.argv[2:] if a.startswith("origins=") for o in a[8:].split(",")] or every
+    if not set(some) <= set(every):
+        raise SystemExit(f"Only validation origins are allowed here: {every}")
     if stage in ("tables", "report") and not names:
         return tables() if stage == "tables" else write_report()
-    if stage not in ("screen", "full") or any(n not in known for n in names) or (stage == "full" and not names):
+    if stage not in ("screen", "wide", "full") or any(n not in known for n in names) or (stage != "screen" and not names):
         raise SystemExit(__doc__ + "\nSettings:\n  " + "\n  ".join(known))
     chosen = [known[n] for n in names] or list(known.values())
-    if stage == "screen":
-        if not names and len(chosen) > cfg["tuning"]["max_settings"]:
-            raise SystemExit("More settings than the tuning limit in config.yaml allows")
-        r = run("screen", chosen, cfg["tuning"]["stores"], cfg["splits"]["tuning_origins"])
-        r.to_parquet(FORECASTS / f"model_screen_{len(chosen)}.parquet", index=False)
+    if stage != "full":
+        r = run(stage, chosen, cfg["tuning"]["stores"], cfg["splits"]["tuning_origins"])
+        r.to_parquet(FORECASTS / f"model_{stage}_{len(chosen)}.parquet", index=False)
     else:
-        r = run("full", chosen, None, cfg["splits"]["validation_origins"])
-        path = FORECASTS / "model_validation.parquet"
-        if path.exists():                                             # keep versions scored in earlier runs
-            old = pd.read_parquet(path)
-            r = pd.concat([old[~old["model"].isin(r["model"].unique())], r], ignore_index=True)
-        r.to_parquet(path, index=False)
+        r = run("full", chosen, None, some)
+        r = save_validation(r)
+        for s in chosen:                                              # logged once every window is in
+            mine = r[r["model"] == s.name]
+            if set(mine["origin"]) == set(every):
+                log_experiment(s, mine, "full", mine.groupby("origin")["seconds"].first().sum())
 
 
 if __name__ == "__main__":

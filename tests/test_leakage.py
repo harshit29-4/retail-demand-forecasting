@@ -107,3 +107,26 @@ def test_real_data_full_and_cut_features_match():
     on_sale = full.keys.merge(short.keys.assign(known=True), how="left")["known"].notna().to_numpy()
     a, b = both(full, 241, "unlikely")[on_sale].reset_index(drop=True), both(short, 241, "unlikely")
     pd.testing.assert_frame_equal(a.drop(columns=["item"]), b.drop(columns=["item"]))
+
+
+def test_daily_and_nearby_features_ignore_the_future_and_line_up():
+    panel = ft.build_panel(make_weekly(), 130)
+    rng = np.random.default_rng(3)
+    panel.daily = rng.poisson(2, (len(panel.sales), 7 * 130)).astype(np.float32)
+    changed = ft.cut(panel, 130)
+    changed.daily, changed.sales = panel.daily.copy(), panel.sales.copy()
+    changed.daily[:, 700:], changed.sales[:, 100:] = 99, 99
+    for make in (ft.daily_features, ft.nearby_features):
+        pd.testing.assert_frame_equal(make(panel, 100), make(changed, 100))
+    d = ft.daily_features(panel, 100)
+    np.testing.assert_array_equal(d["day_1"], panel.daily[:, 699])
+    np.testing.assert_array_equal(d["day_7"], panel.daily[:, 693])
+
+
+@pytest.mark.skipif(not (PROCESSED / "weekly_sales.parquet").exists(), reason="run run_pipeline.py first")
+def test_daily_sales_add_up_to_the_weekly_dataset():
+    weekly = pd.read_parquet(PROCESSED / "weekly_sales.parquet", filters=[("week", "<=", 60), ("store_id", "==", "CA_2")])
+    panel = ft.build_panel(weekly, 60)
+    weeks = ft.load_daily(panel.keys, 60).reshape(len(panel.sales), 60, 7).sum(2)
+    on_sale = ~np.isnan(panel.sales)
+    np.testing.assert_array_equal(weeks[on_sale], panel.sales[on_sale])
