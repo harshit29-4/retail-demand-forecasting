@@ -61,7 +61,7 @@ The model forecasts 3.7% too low overall, and 14.5% too low for slow sellers. We
 
 Each forecast comes with a low and a high point. They come from how far past results landed from similar forecasts. The aim is that 8 in 10 results fall between them.
 
-**86.9% of results fell inside, more than the 75% to 85% we aimed for.** The main reason is that sales are whole units. If a forecast is 1 unit a week, the range is often 0 to 2, and a result can't fall below 0. For larger forecasts the range works as planned:
+**86.9% of results fell inside, more than the 75% to 85% we aimed for.** The main reason is that sales are whole units. If a forecast is 1 unit a week, the range is most often 0 to 3, and a result can't fall below 0. For larger forecasts the range works as planned:
 
 | Forecast, units per week | Results inside the range | Below it | Above it | Forecasts |
 | --- | --- | --- | --- | --- |
