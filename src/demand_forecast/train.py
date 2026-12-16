@@ -56,6 +56,7 @@ class Setting:
     drop_gaps: bool = False              # leave gap weeks out of the sales being learned
     half_life: int = 0                   # weeks after which a training week counts half. 0 means all weeks count the same
     seed: int = 42
+    params: tuple = ()                   # LightGBM settings that differ from PARAMS, as (name, value) pairs
 
 
 def settings() -> dict[str, Setting]:
@@ -79,6 +80,9 @@ def settings() -> dict[str, Setting]:
         Setting("Scaled, no gap features", tuple(known + SHIFT), scaled=True),
         Setting("Scaled, no level shifts", tuple(known + GAPS), scaled=True),
         Setting("Scaled, recent weeks count more", tuple(all_features), scaled=True, half_life=52),
+        Setting("Scaled, Tweedie power 1.1", tuple(all_features), scaled=True, params=(("tweedie_variance_power", 1.1),)),
+        Setting("Scaled, Tweedie power 1.4", tuple(all_features), scaled=True, params=(("tweedie_variance_power", 1.4),)),
+        Setting("Scaled, smaller trees", tuple(all_features), scaled=True, params=(("num_leaves", 63), ("min_data_in_leaf", 300))),
     ]
     return {x.name: x for x in s}
 
@@ -109,7 +113,7 @@ def design(store: FeatureStore, s: Setting, origin: int, horizon: int) -> tuple[
     return x, scale
 
 
-def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, params: dict = PARAMS, rounds: int = ROUNDS) -> lgb.Booster:
+def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, rounds: int = ROUNDS) -> lgb.Booster:
     """Train on every earlier origin whose target week had already happened by `origin`."""
     sales = store.panel.sales
     gaps = None
@@ -130,7 +134,7 @@ def fit(store: FeatureStore, s: Setting, origin: int, horizon: int, params: dict
                        weight=np.concatenate(weights) if s.half_life else None,
                        init_score=np.log(np.concatenate(scales)) if s.scaled else None)
     del xs
-    return lgb.train({**params, "seed": s.seed}, data, rounds)
+    return lgb.train({**PARAMS, **dict(s.params), "seed": s.seed}, data, rounds)
 
 
 def forecaster(store: FeatureStore, s: Setting, keep: dict | None = None):
@@ -158,7 +162,7 @@ def log_experiment(s: Setting, results: pd.DataFrame, stage: str, seconds: float
            **{f"bias_{k}": kinds["bias"].get(k) for k in ("steady", "medium", "slow")},
            "origins": " ".join(map(str, sorted(results["origin"].unique()))), "stores": results["store_id"].nunique(),
            "seconds": round(seconds), "features": len(s.columns),
-           "details": json.dumps({k: v for k, v in asdict(s).items() if k not in ("name", "columns")} | PARAMS | {"rounds": ROUNDS}),
+           "details": json.dumps({k: v for k, v in asdict(s).items() if k not in ("name", "columns", "params")} | PARAMS | dict(s.params) | {"rounds": ROUNDS}),
            "versions": f"lightgbm {lgb.__version__}, numpy {np.__version__}, pandas {pd.__version__}"}
     old = pd.read_csv(EXPERIMENTS) if EXPERIMENTS.exists() else pd.DataFrame(columns=list(row))
     old = old[~((old["stage"] == stage) & (old["setting"] == s.name))]
