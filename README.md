@@ -2,13 +2,14 @@
 
 Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
 
-**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. Next are the exploratory analysis and the LightGBM model.
+**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis is done for all 10 stores. Next are the promotion and stockout study and the LightGBM model.
 
 ## Start here
 
 - [HANDOFF.md](HANDOFF.md): current state, numbers so far and known traps
 - [PLAN.md](PLAN.md): the full plan, phase by phase
 - [reports/one_store_report.md](reports/one_store_report.md): first results
+- [reports/sales_patterns.md](reports/sales_patterns.md): 8 findings about how sales behave, with charts
 - [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
 - [docs/research_findings.md](docs/research_findings.md): research, trial results and sources
 - [docs/roadmap_checklist.md](docs/roadmap_checklist.md): all 168 roadmap topics, to tick off

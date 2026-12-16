@@ -1,5 +1,5 @@
 step,rows,units
-Daily sales,2789217,5471661
-Added up to weeks,399486,5471661
-Dropped the incomplete last week,398049,5463551
-Dropped weeks before a product was on sale,322481,5463551
+Daily sales,27892170,45922427
+Added up to weeks,3994860,45922427
+Dropped the incomplete last week,3980490,45852861
+Dropped weeks before a product was on sale,3109939,45852861

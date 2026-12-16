@@ -1,0 +1,5 @@
+level,correlation_with_last_year,pairs
+1 product in 1 store,0.05432483119351355,1814207
+"1 product, all stores",0.10146691311428076,198085
+Department in 1 store,0.36562688266942306,5550
+"Department, all stores",0.6367575423725433,555

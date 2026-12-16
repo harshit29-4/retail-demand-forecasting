@@ -1,6 +1,6 @@
 # Data quality report
 
-Created by `run_pipeline.py`. Stores: CA_1.
+Created by `run_pipeline.py`. Stores: CA_1, CA_2, CA_3, CA_4, TX_1, TX_2, TX_3, WI_1, WI_2, WI_3.
 
 ## Checks
 
@@ -22,7 +22,7 @@ Created by `run_pipeline.py`. Stores: CA_1.
 
 | Finding | Count | Decision |
 | --- | --- | --- |
-| Product-store series with a price below $0.50 at some point | 11 | Accept. Price does not feed the simple forecasts. Review before building price features |
-| Series with a price below 20% of their usual price | 0 | Flag. Review before building price features |
-| Largest units for one product in one day | 648 | Accept. No evidence that it is an error |
-| Units sold on the five Christmas Days | 0 | Accept. Stores are effectively closed, so that week is lower |
+| Product-store series with a price below $0.50 at some point | 172 | Accept. Price does not feed the simple forecasts. Review before building price features |
+| Series with a price below 20% of their usual price | 42 | Flag. Review before building price features |
+| Largest units for one product in one day | 763 | Accept. No evidence that it is an error |
+| Units sold on the five Christmas Days | 77 | Accept. Stores are effectively closed, so that week is lower |

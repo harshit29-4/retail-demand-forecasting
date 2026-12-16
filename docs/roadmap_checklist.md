@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (76 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (86 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -109,21 +109,21 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Demand Patterns
 
-- [ ] **Plot weekly sales trends:** Total, department and store lines
-- [ ] **Compare product demand levels:** Volume distribution and Pareto curve
-- [ ] **Measure zero-sales frequency:** Share of zero weeks per series
-- [ ] **Inspect seasonal patterns:** Week-of-year profile by department
-- [ ] **Identify intermittent demand:** Classify by demand interval and variability
-- [ ] **Examine store-level variation:** Level and mix per store
+- [x] **Plot weekly sales trends:** Total, department and store lines
+- [x] **Compare product demand levels:** Share of units from the top 10%, top 20% and bottom half of lines
+- [x] **Measure zero-sales frequency:** Share of zero weeks per series
+- [x] **Inspect seasonal patterns:** Month profile by department, with the range across years
+- [x] **Identify intermittent demand:** Classify by demand interval and variability
+- [x] **Examine store-level variation:** Level and mix per store
 
 ### Business Drivers
 
 - [ ] **Compare promoted and regular sales:** Companion data, same product, fully stocked days only
-- [ ] **Measure holiday effects:** Event weeks against nearby weeks
-- [ ] **Analyze price variation:** Frequency and size of price changes
+- [x] **Measure holiday effects:** Event weeks against nearby weeks
+- [x] **Analyze price variation:** Frequency and size of price changes
 - [ ] **Inspect stockout periods:** Real stockout hours in the companion data. Possible stockouts in M5, with start, end, length and frequency *(adapted)*
-- [ ] **Compare product categories:** The 3 FOODS departments
-- [ ] **Test regional differences:** California, Texas, Wisconsin
+- [x] **Compare product categories:** The 3 FOODS departments
+- [x] **Test regional differences:** California, Texas, Wisconsin
 
 ## Phase 7: Feature Engineering
 
