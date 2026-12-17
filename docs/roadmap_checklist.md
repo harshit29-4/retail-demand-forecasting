@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (152 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (163 of 168). The other 5 belong to the final clean rebuild.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -31,7 +31,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 - [x] **Point-of-sale transactions:** M5 daily unit sales. These are daily totals, not receipts *(adapted)*
 - [x] **Product catalog records:** Product, department and category IDs from the sales file
-- [ ] **Store attributes:** Store and state, plus size derived from sales *(adapted)*
+- [x] **Store attributes:** Store and state in `dim_store`, plus size derived from sales in `patterns_stores.csv` *(adapted)*
 - [x] **Inventory snapshots:** Not in M5. Simulated in Phase 12 *(simulated or assumed)*
 - [x] **Promotion calendars:** Not in M5. Taken from the companion dataset *(adapted)*
 - [x] **Holiday calendars:** Event names and types in the M5 calendar
@@ -54,7 +54,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Dates:** dim_date and dim_week
 - [x] **Transactions:** fact_sales_daily
 - [x] **Inventory positions:** sim_inventory *(simulated or assumed)*
-- [ ] **Promotions:** companion_daily, plus fact_price_change for M5 *(adapted)*
+- [x] **Promotions:** Offers in the companion study (`fresh.py`), plus `price_change` in the weekly M5 data *(adapted)*
 
 ### Data Relationships
 
@@ -78,22 +78,22 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Missing Data
 
-- [ ] **Measure missingness patterns:** Missing prices by product, store and week
+- [x] **Measure missingness patterns:** Prices are missing only before a product's first week on sale. After it, none of the 3,109,939 rows lacks a price or a week
 - [x] **Separate structural gaps:** Pre-launch and store closure, against real zeros
 - [x] **Compare imputation strategies:** Companion data, where stockouts hide demand. M5 has no missing prices after launch
 - [x] **Preserve missingness indicators:** Keep a price_was_missing flag
 - [x] **Document imputation assumptions:** Record in assumptions.md
-- [ ] **Test sensitivity to imputation:** Compare results with stockout days kept, dropped and filled
+- [x] **Test sensitivity to imputation:** Stockout days kept against dropped in the companion data, and lost sales put back as a stock scenario in M5
 
 ## Phase 5: Data Preparation
 
 ### Cleaning Workflow
 
 - [x] **Parse date and time fields:** Dates stored as a date type
-- [ ] **Normalize product identifiers:** Trim, set one case, and split the combined M5 ID
-- [ ] **Standardize category labels:** FOODS_1, FOODS_2, FOODS_3
-- [ ] **Correct documented data errors:** Only errors logged in Phase 4
-- [ ] **Remove confirmed duplicates:** Only after review, with counts logged
+- [x] **Normalize product identifiers:** Product and store are separate columns. All 1,437 product codes already had one format, so nothing was changed
+- [x] **Standardize category labels:** FOODS_1, FOODS_2 and FOODS_3 are the only labels, so nothing was changed
+- [x] **Correct documented data errors:** All 11 checks passed, so there was nothing to correct. Odd prices are flagged, not changed
+- [x] **Remove confirmed duplicates:** 0 found, so none removed. The count is in the data quality report
 - [x] **Maintain transformation logs:** Rows and units in and out of each step
 
 ### Analytical Dataset
@@ -101,7 +101,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Aggregate demand by week:** Sum daily units by Walmart week
 - [x] **Align products and stores:** Only product-store pairs that were on sale
 - [x] **Fill required calendar periods:** Full week grid, with 0 for no sales
-- [ ] **Join promotion attributes:** Price-change fields for M5, real promotion fields for the companion data
+- [x] **Join promotion attributes:** Price-change fields for M5, real offer fields for the companion data
 - [x] **Join holiday attributes:** Events and SNAP days per week
 - [x] **Preserve target definitions:** units_sold is never filled, capped or smoothed
 
@@ -154,7 +154,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Select forecast horizon:** 1 to 4 weeks, each scored separately
 - [x] **Set forecast origin dates:** Weeks 241 to 261 for validation, 265 to 273 for test
 - [x] **Define product-store unit:** item_id and store_id
-- [ ] **Prevent future information leakage:** Five rules in PLAN.md and an automated test
+- [x] **Prevent future information leakage:** Five rules in PLAN.md and `tests/test_leakage.py`
 
 ### Validation Strategy
 
@@ -183,7 +183,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Calculate weighted absolute error:** WAPE, the main metric
 - [x] **Measure forecast bias:** Total forecast minus actual, over actual
 - [x] **Compare segment performance:** Department, store, horizon, demand type
-- [ ] **Document baseline limitations:** One paragraph in the results notes
+- [x] **Document baseline limitations:** In `reports/one_store_report.md`
 
 ## Phase 10: Advanced Modeling
 

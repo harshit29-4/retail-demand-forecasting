@@ -40,6 +40,7 @@ These are validation results with simple forecasts. The final test weeks have no
 
 ## Limits
 
+- The 4-week average is a fair method to beat, but it has known weak spots. It gives the same number for all 4 weeks ahead, reacts late when sales jump or stop, and knows nothing about holidays, food assistance days or prices. It also counts empty-shelf weeks as low demand.
 - Real demand was higher wherever a shelf was empty. In this store, 1,133 runs of 3 or more zero weeks followed sales of at least 10 units a week. Some of those may be stockouts.
 - The simulation covers 1,258 of 1,437 products. It leaves out 95 that were too new and 84 that had stopped selling.
 - The fixed rule is a simple comparison I defined. It is not Walmart's actual policy.

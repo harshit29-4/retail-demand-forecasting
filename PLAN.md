@@ -322,11 +322,10 @@ If the project needs to be cut short, M3 plus a short report is already a comple
 
 ## 7. Next step
 
-The one-store version is done, and the same code also runs for all 10 stores. Results are in [reports/one_store_report.md](reports/one_store_report.md). It covers Phases 0 to 5, 8 and 9, plus a first version of Phase 12 with simple forecasts.
+Phases 0 to 13 are done, and the Streamlit dashboard is built. What is left:
 
-1. Exploratory analysis of M5 (Phase 6).
-2. Promotion and stockout study on the companion data (Phase 6).
-3. Features and the LightGBM model (Phases 7 and 10).
+1. The clean rebuild of Phase 14: run everything from a fresh copy, confirm that the numbers match the reports, and tag the version.
+2. Put the project on GitHub and host the dashboard.
 
 ## 8. What changed from version 1
 
