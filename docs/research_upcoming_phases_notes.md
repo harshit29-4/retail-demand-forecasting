@@ -35,7 +35,7 @@ Scores are from 2 stores and 2 windows unless the row says otherwise. Sources: `
 **Do**
 1. **One model per horizon (direct), not recursive.** Train 4 models, h = 1 to 4. For horizon h, every sales-based feature uses data at least h weeks before the target. Used by the 4th-place M5 entry and a top-3% solution [1][2]. It avoids feeding predictions back in, and it fits our leakage rule 1.
 2. **Rolling stats at several levels**, not only product-store: product across all stores, and department-store. Long-term mean and variance plus 4/13/26-week means [2].
-3. **Stockout-aware history.** Before computing lags and rolling means, set suspected stockout weeks to missing, so a run of zeros does not drag the average down. This "masking" plus per-series scaling mattered more than model choice in the VN2 winner (weekly retail data, 43% zero weeks) [3]. The suspected-stockout flag must be recomputed from history up to the origin (HANDOFF trap 2).
+3. **Stockout-aware history.** Before computing lags and rolling means, set suspected stockout weeks to missing, so a run of zeros does not drag the average down. This "masking" plus per-series scaling mattered more than model choice in the VN2 winner (weekly retail data, 43% zero weeks) [3]. The suspected-stockout flag must be recomputed from history up to the origin.
 4. **Level-shift signals** (for CA_2's +81% jump): ratio of 4-week to 26-week mean at product-store and at store level, and a short slope. VN2 also gave recent data more weight, halving the weight of each older 53-week block [3]. My suggestion: try recency weights as one of the tuning settings, and always report CA_2 separately.
 5. **Price features from the origin week only** (price, price vs 1 and 2 weeks earlier [2], price vs regular price). The trial used the target week's actual price. Keep that as a labelled "prices known 4 weeks ahead" variant, as PLAN.md already says.
 6. **Save the feature table to Parquet once per origin.** Most of the 37 minutes is avoidable rebuilding.
@@ -99,7 +99,7 @@ My recommendation is option 1, plus option 2 for slow sellers. Report coverage p
 
 **Simulation hygiene**
 - Lost sales, not backorders, for grocery (my judgement). Report **fill rate** (share of units met) as the main service measure, and cycle service (weeks without a stockout) second. Cycle service looks good for slow sellers that sell nothing most weeks.
-- Report results with and without case-pack rounding (HANDOFF trap 9), and keep the order-timing test.
+- Report results with and without case-pack rounding, and keep the order-timing test.
 - Use the same demand paths and random seeds for every policy, so differences come from the policy.
 - Sales are not demand. Add a sensitivity case where suspected-stockout weeks get extra demand, using FreshRetailNet's finding that most zero days were empty shelves. Label it as an assumption.
 - Policies to compare: fixed weeks of cover; 4-week average plus empirical safety stock; model plus empirical safety stock; model plus its own quantiles.
@@ -118,7 +118,7 @@ My recommendation is option 1, plus option 2 for slow sellers. Report coverage p
 
 Feed the dashboard pre-aggregated Parquet files (forecasts, intervals, simulation results), not the 14,370-series raw data, to stay inside the memory limit.
 
-**Data licence check needed.** The Zenodo copy of M5 is CC BY 4.0, which allows redistribution with attribution [16]. HANDOFF.md says Kaggle's rules limit M5 to non-commercial use. Keep the conservative rule (no raw files published, aggregates and forecasts only, with attribution) until this is settled.
+**Data licence check needed.** The Zenodo copy of M5 is CC BY 4.0, which allows redistribution with attribution [16]. Kaggle's rules limit M5 to non-commercial use. Keep the conservative rule (no raw files published, aggregates and forecasts only, with attribution) until this is settled.
 
 **Write-up structure** (my suggestion): the business question, then the answer in one line (for example "the model cuts simulated stock by X at the same fill rate"), then the data limits (sales are not demand, simulated stock), the approach, results against the baseline by segment, what did not work, and how to reproduce. Lead with the stock result, not WAPE. Keep "simulated" next to every cost figure.
 

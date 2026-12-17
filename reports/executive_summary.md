@@ -34,4 +34,4 @@ Units grew 8.1% in the last 52 weeks, but the growth is narrow. **One store, CA_
 - The 5.7% department error belongs to the model we kept after the final test. The version picked before it scored 6.0%.
 - Spoilage is not included, which matters for fresh food.
 
-More: [final report](final_report.md), [dashboard](../dashboard/index.html).
+More: [final report](final_report.md), [dashboard](../README.md#the-dashboard).

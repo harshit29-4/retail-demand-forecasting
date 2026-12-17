@@ -1,6 +1,6 @@
 # Retail demand forecasting: final report
 
-17 December 2026. Food sales in 10 Walmart stores in California, Texas and Wisconsin, from the public M5 data (29 January 2011 to 20 May 2016). The one-page version is the [executive summary](executive_summary.md). The [dashboard](../dashboard/index.html) shows the same numbers by state, store, department and sales speed.
+17 December 2026. Food sales in 10 Walmart stores in California, Texas and Wisconsin, from the public M5 data (29 January 2011 to 20 May 2016). The one-page version is the [executive summary](executive_summary.md). The [dashboard](../README.md#the-dashboard) shows the same numbers by state, store, department and sales speed.
 
 ## 1. The question and the answer
 
@@ -145,7 +145,7 @@ The products that lose the most margin, at a 95% target over all 32 scored weeks
 | FOODS_3_120 | CA_2 | 241 | 5 | $360 | Short in 4 or more weeks: raise its target |
 | FOODS_2_115 | WI_2 | 136 | 8 | $357 | Short in 4 or more weeks: raise its target |
 
-The [dashboard](../dashboard/index.html) lists 50. 31 of them were short in 4 or more weeks, so their target should go up. The other 19 were short in 1 to 3 weeks, which looks like a one-off jump.
+The [dashboard](../README.md#the-dashboard) lists 50. 31 of them were short in 4 or more weeks, so their target should go up. The other 19 were short in 1 to 3 weeks, which looks like a one-off jump.
 
 ## 7. What to do, by product group
 

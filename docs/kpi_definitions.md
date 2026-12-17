@@ -1,6 +1,6 @@
 # KPI definitions
 
-Every KPI on the [dashboard](../dashboard/index.html) and in the [final report](../reports/final_report.md). The SQL is in [sql/05_kpis.sql](../sql/05_kpis.sql). Files are in `outputs/metrics/`.
+Every KPI on the [dashboard](../README.md#the-dashboard) and in the [final report](../reports/final_report.md). The SQL is in [sql/05_kpis.sql](../sql/05_kpis.sql). Files are in `outputs/metrics/`.
 
 An **owner** is the role that should act when the number moves. These are the three roles in [problem_statement.md](problem_statement.md), not real people.
 

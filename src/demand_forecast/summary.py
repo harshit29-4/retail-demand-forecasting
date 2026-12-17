@@ -105,6 +105,10 @@ def forecast_chart() -> None:
     panels += [(f"{name}: {d['item_id'].iloc[0]} in {d['store_id'].iloc[0]}, {d['error'].iloc[0]:.0%} error", d) for name, d in picked.groupby("example", sort=False)]
     for ax, (title, d) in zip(axes.flat, panels):
         d = d[d["week"] >= every["week"].min()]
+        if "low" in d:      # an index, because the data's rules do not allow passing on sales of single products
+            columns = ["sold", "model", "low", "high"]
+            d = d.assign(**(d[columns] / d["sold"].mean() * 100))
+            ax.set_ylabel("Index, usual week = 100")
         x = start.loc[d["week"]]
         if "low" in d:
             ax.fill_between(x, d["low"], d["high"], color=BLUE, alpha=0.15, lw=0, label="Likely range (meant to hold 80%)")
@@ -125,8 +129,7 @@ def forecast_chart() -> None:
         ax.tick_params(length=0)
         ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator(interval=2))
         ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b %Y"))
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Units a week")
+    axes[0, 0].set_ylabel("Units a week")
     named = {n: h for ax in axes.flat for h, n in zip(*ax.get_legend_handles_labels())}
     fig.legend(named.values(), named.keys(), loc="upper center", bbox_to_anchor=(0.5, 1.05), ncols=5, fontsize=9)
     fig.tight_layout()
@@ -175,7 +178,7 @@ Units grew {pct(food['units_growth'])} in the last 52 weeks, but the growth is n
 - The {pct(one('One department in one store', 'locked'))} department error belongs to the model we kept after the final test. The version picked before it scored {pct(one('One department in one store', 'matched'))}.
 - Spoilage is not included, which matters for fresh food.
 
-More: [final report](final_report.md), [dashboard](../dashboard/index.html).
+More: [final report](final_report.md), [dashboard](../README.md#the-dashboard).
 """
 
 
@@ -222,7 +225,7 @@ def full(t: dict[str, pd.DataFrame], f: dict) -> str:
     often = int((risk["short_weeks"] >= 4).sum())
     return f"""# Retail demand forecasting: final report
 
-17 December 2026. Food sales in 10 Walmart stores in California, Texas and Wisconsin, from the public M5 data (29 January 2011 to 20 May 2016). The one-page version is the [executive summary](executive_summary.md). The [dashboard](../dashboard/index.html) shows the same numbers by state, store, department and sales speed.
+17 December 2026. Food sales in 10 Walmart stores in California, Texas and Wisconsin, from the public M5 data (29 January 2011 to 20 May 2016). The one-page version is the [executive summary](executive_summary.md). The [dashboard](../README.md#the-dashboard) shows the same numbers by state, store, department and sales speed.
 
 ## 1. The question and the answer
 
@@ -307,7 +310,7 @@ The products that lose the most margin, at a 95% target over all 32 scored weeks
 
 {risky}
 
-The [dashboard](../dashboard/index.html) lists 50. {often} of them were short in 4 or more weeks, so their target should go up. The other {len(risk) - often} were short in 1 to 3 weeks, which looks like a one-off jump.
+The [dashboard](../README.md#the-dashboard) lists 50. {often} of them were short in 4 or more weeks, so their target should go up. The other {len(risk) - often} were short in 1 to 3 weeks, which looks like a one-off jump.
 
 ## 7. What to do, by product group
 

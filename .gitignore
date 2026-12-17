@@ -10,3 +10,13 @@ data/processed/*
 models/*
 outputs/forecasts/*
 !**/.gitkeep
+
+# Weekly sales of single products. The data's rules do not allow passing them on
+outputs/metrics/kpi_watch_lines.csv
+outputs/metrics/kpi_forecast_examples.csv
+dashboard/index.html
+
+# Only on this PC
+HANDOFF.md
+addon/
+backups/

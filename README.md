@@ -1,79 +1,91 @@
-# Retail Demand Forecasting
+# Retail demand forecasting
 
-Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
+**How much should 10 Walmart stores order each week, and where should managers look first?** A data analyst project that goes from 5 years of daily sales to an ordering recommendation, with SQL, Python and a Streamlit dashboard.
 
-**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The forecasting model is chosen and frozen. The one-time final test is done. On 12 unseen weeks, the model had 33.2% error for one product in one store in one week, against 36.9% for the best simple forecast. For a department in a store the error was 5.7%. An add-on called matching totals was chosen before the test, scored 6.0%, and was dropped afterwards. In a stock simulation, ordering from the model needed about 10% to 12% less stock than ordering from the 4-week average, for the same share of demand met. The KPIs, the dashboard, the executive summary and the final report are done. Next is a clean rebuild of the whole project.
+![The Overview page of the dashboard](docs/images/dashboard.png)
 
-## Start here
+## The answer
 
-- [reports/executive_summary.md](reports/executive_summary.md): **the answer on one page**
-- `app/`: **the dashboard**. Start it with `python -m streamlit run app/streamlit_app.py`
-- `dashboard/index.html`: an older one-file version of the dashboard that opens with a double-click
-- [reports/final_report.md](reports/final_report.md): the full story, with evidence and assumptions kept apart
-- [docs/kpi_definitions.md](docs/kpi_definitions.md) and [sql/05_kpis.sql](sql/05_kpis.sql): every KPI, its owner and its SQL
-- [HANDOFF.md](HANDOFF.md): current state, numbers so far and known traps
-- [PLAN.md](PLAN.md): the full plan, phase by phase
-- [reports/one_store_report.md](reports/one_store_report.md): first results
-- [reports/sales_patterns.md](reports/sales_patterns.md): 8 findings about how sales behave, with charts
-- [reports/promotions_and_stockouts.md](reports/promotions_and_stockouts.md): 7 findings from the fresh food data
-- [reports/model_first_version.md](reports/model_first_version.md): the first machine learning model
-- [reports/model_final_version.md](reports/model_final_version.md): the final model, the methods it beat, and its likely range
-- [reports/forecast_error.md](reports/forecast_error.md): how large the error is at each planning level, and what lowered it
-- [reports/final_test.md](reports/final_test.md): **the final test**, what the misses cost, and where to trust the forecast
-- [reports/stock_simulation.md](reports/stock_simulation.md): **how much to order**, and what better service costs (simulated)
-- [reports/error_analysis.md](reports/error_analysis.md): which products, stores and weeks the forecast misses, and why
-- [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
-- [docs/research_findings.md](docs/research_findings.md): research, trial results and sources
-- [docs/roadmap_checklist.md](docs/roadmap_checklist.md): all 168 roadmap topics, to tick off
-- [docs/data_sources.md](docs/data_sources.md): the dataset, license and version record
-- [docs/assumptions.md](docs/assumptions.md): what we assume and why
-- [config/config.yaml](config/config.yaml): scope, splits and settings
+**Order from the weekly forecast, and start with a 90% service target.** In a simulation, ordering from the forecast needed about 10% to 12% less stock than ordering from a 4-week average, with the same share of demand met.
 
-## Folders
+| Measure | Result | Compared with |
+|---|---|---|
+| Forecast error, one product in one store | 33.2% | 36.9% with a 4-week average |
+| Forecast error, one department in one store | 5.7% | 7.5% with a 4-week average |
+| Stock needed for the same demand met (simulated) | 10% to 12% less | ordering from a 4-week average |
 
-| Folder | Contents |
-|---|---|
-| `config/` | Project settings |
-| `data/raw/` | Original files, never edited |
-| `data/interim/` | DuckDB database and partly processed tables |
-| `data/processed/` | Final weekly dataset |
-| `docs/` | Sources, assumptions, data dictionary |
-| `sql/` | Table definitions and checks |
-| `src/demand_forecast/` | Python code |
-| `notebooks/` | Analysis notebooks |
-| `models/` | Saved models |
-| `outputs/forecasts/`, `outputs/metrics/` | Forecasts and scores |
-| `reports/`, `reports/figures/` | Reports and charts |
-| `app/` | The Streamlit dashboard and the small summary tables it reads |
-| `dashboard/` | The older one-file dashboard and its template |
-| `tests/` | Automated tests |
+Error is the total miss as a share of units sold, for one week. It was measured once, on 12 weeks kept aside until the end. The 5.7% belongs to the version kept after that test. The version picked before it scored 6.0%.
 
-Git ignores the contents of `data/`, `models/` and `outputs/forecasts/`.
+## Key findings
 
-## Setup (Windows PowerShell)
+1. **The growth is narrow.** Units grew 8.1% in a year, and one store, CA_2, brought 55% of that. Without it, growth was 3.9%.
+2. **Two stores need attention first.** WI_2 and CA_2 are the only stores where every department is past at least one limit for sales, forecast or stock. In CA_2, the simple average still beats the forecast for department and store totals.
+3. **The largest misses are about communication, not the model.** Paused and returning products caused 14 of the 20 largest. Buyers could tell planners about these in advance.
 
-```powershell
+Read more: [executive summary](reports/executive_summary.md) (1 page) or [final report](reports/final_report.md).
+
+## The dashboard
+
+Five pages, each opening with the answer in one sentence: Overview, Sales, Forecast, Stock planner and About. In the Stock planner you can try your own service target, margin and holding cost.
+
+It runs from the small summary tables in `app/data/`, so you do not need the raw data:
+
+```
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+
+## How it was made
+
+| Step | What was done | Where |
+|---|---|---|
+| Clean | Star schema in DuckDB, 11 data quality checks | [sql/](sql), [data quality report](reports/data_quality_report.md) |
+| Explore | What moves sales: stores, food assistance days, holidays, prices | [sales patterns](reports/sales_patterns.md), [notebooks/](notebooks) |
+| Compare datasets | Promotions and empty shelves in a second dataset, from China | [promotions and stockouts](reports/promotions_and_stockouts.md) |
+| Forecast | LightGBM against simple forecasts, on past weeks only | [model report](reports/model_final_version.md) |
+| Test | One final test, with its rules written before the result | [rules](docs/final_test_rules.md), [final test](reports/final_test.md), [error analysis](reports/error_analysis.md) |
+| Simulate | Weekly ordering, safety stock and the cost of better service | [stock simulation](reports/stock_simulation.md) |
+| Report | KPIs in SQL, with 18 checks against the raw data and earlier results | [KPI SQL](sql/05_kpis.sql), [KPI definitions](docs/kpi_definitions.md) |
+
+**Tools:** SQL (DuckDB), Python (pandas, LightGBM, statsmodels), Streamlit, pytest, GitHub Actions. Built with Claude as a coding assistant.
+
+## What to keep in mind
+
+- **Sales are not demand.** An empty shelf looks like zero demand in this data.
+- **Stock results are simulated.** The data has no stock, margin or cost records, so costs are [assumptions](docs/assumptions.md).
+- **Two choices were made after seeing results.** One forecast step was dropped after the final test, and the safety stock method changed after the first simulation. No weeks are a fully clean check of the stock saving.
+- The final test covers 12 spring weeks and says nothing about Christmas. The data ends in May 2016.
+
+## Run the full pipeline
+
+Needs Python 3.13. The first run downloads the two datasets.
+
+```
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.lock.txt
-```
-
-## Run
-
-```powershell
-python run_pipeline.py
-```
-
-This downloads the data if needed, checks it, and rebuilds every table and chart for store CA_1. Add `--all-stores` for all 10 stores. Each run replaces the database and weekly dataset with the stores it covers.
-
-Run the tests with:
-
-```powershell
+.venv\Scripts\activate            # Windows. On Mac or Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python run_pipeline.py --all-stores
 python -m pytest
 ```
 
-## Data credit
+This rebuilds the database, the weekly dataset and the simple forecasts. The model, the stock simulation and the KPIs are separate steps in `src/demand_forecast/`. Tests that need the raw data are skipped if it is missing. [requirements.lock.txt](requirements.lock.txt) has the exact versions used on Windows.
 
-FreshRetailNet-50K by Dingdong-Inc, [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0.
+| Folder | Contents |
+|---|---|
+| `app/` | Streamlit dashboard and its summary tables |
+| `sql/` | Data model, error analysis, stock measures and KPIs |
+| `src/demand_forecast/` | Python code |
+| `notebooks/` | Analysis notebooks |
+| `reports/` | Reports and charts |
+| `outputs/metrics/` | Result tables that the reports are built from |
+| `docs/` | Data sources, assumptions, KPI definitions, test rules |
+| `tests/` | Automated tests |
 
-M5 Forecasting Accuracy dataset, [Zenodo record 12636070](https://zenodo.org/records/12636070), taken from the Kaggle M5 competition. Used here for non-commercial learning. The raw files are not included in this repository.
+[PLAN.md](PLAN.md) has the full plan. It follows the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0), and the [checklist](docs/roadmap_checklist.md) shows how each topic is covered.
+
+## Data and licence
+
+- **M5 Forecasting Accuracy:** Walmart sales data from the [Kaggle competition](https://www.kaggle.com/competitions/m5-forecasting-accuracy), downloaded from [Zenodo](https://zenodo.org/records/12636070). Used here for non-commercial learning only. The original files are not in this repository, and Walmart did not make or check this project.
+- **FreshRetailNet-50K:** by Dingdong-Inc, from [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0.
+
+The code is under the [MIT licence](LICENSE). The licence does not cover the data.
