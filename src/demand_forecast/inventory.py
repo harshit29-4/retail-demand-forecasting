@@ -15,6 +15,7 @@ class SimulationResult:
     lost: np.ndarray       # units short, per series and week
     on_hand: np.ndarray    # stock left at the end of the week
     demand: np.ndarray
+    ordered: np.ndarray | None = None      # units ordered at the end of the week
 
 
 def simulate(demand, target, start_stock, lead_time, case_pack=1, min_order_cases=1) -> SimulationResult:
@@ -23,7 +24,7 @@ def simulate(demand, target, start_stock, lead_time, case_pack=1, min_order_case
     n, weeks = demand.shape
     stock = np.asarray(start_stock, float).copy()
     arrivals = np.zeros((n, weeks + lead_time + 1))
-    lost, on_hand = np.zeros((n, weeks)), np.zeros((n, weeks))
+    lost, on_hand, ordered = (np.zeros((n, weeks)) for _ in range(3))
     for t in range(weeks):
         stock += arrivals[:, t]
         sold = np.minimum(stock, demand[:, t])
@@ -34,8 +35,9 @@ def simulate(demand, target, start_stock, lead_time, case_pack=1, min_order_case
         need = np.maximum(target[:, t] - stock - on_order, 0)
         cases = np.ceil(need / case_pack)
         cases = np.where(cases > 0, np.maximum(cases, min_order_cases), 0)
-        arrivals[:, t + lead_time + 1] += cases * case_pack
-    return SimulationResult(lost, on_hand, demand)
+        ordered[:, t] = cases * case_pack
+        arrivals[:, t + lead_time + 1] += ordered[:, t]
+    return SimulationResult(lost, on_hand, demand, ordered)
 
 
 def average_forecast(sales: np.ndarray, t: int) -> np.ndarray:

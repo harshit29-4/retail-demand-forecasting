@@ -43,7 +43,7 @@ M5 has no stock, cost or delivery records. **Every result is simulated**, and re
 ## Weeks and products
 
 - Products on sale for at least 26 weeks by week 241 that sold something in the 13 weeks before it. The rest are counted and left out.
-- Orders run from week 241 to 276 without a break. Every rule starts with the same stock. Weeks 242 to 245 are a warm-up and are not scored.
+- The simulation runs from week 242 to 277 without a break. Every rule starts with the same stock, set at the end of week 241. Weeks 242 to 245 are a warm-up and are not scored, because the first orders only start to arrive in week 245.
 - Weeks 246 to 265 (validation) and 266 to 277 (test) are reported apart. **Every choice is made on 246 to 265.** Weeks 266 to 277 only show whether it held.
 - Fast and slow sellers are always shown apart. The groups are the fixed ones: 10 or more units a week over weeks 216 to 241.
 
