@@ -121,6 +121,16 @@ def by_level(r: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def velocity_levels(r: pd.DataFrame) -> pd.DataFrame:
+    """Error at each level, for high and low velocity apart. The groups are fixed before validation."""
+    last = last_validation_week(load_config())
+    sales, _ = backtest.sales_matrix(pd.read_parquet(PROCESSED / "weekly_sales.parquet", filters=[("week", "<=", last)]), last)
+    r = r.merge(velocity_of(sales).reset_index(), on=["item_id", "store_id"])
+    parts = [by_level(g).assign(velocity=v, bias=(g["forecast"] - g["actual"]).sum() / g["actual"].sum(), share_of_units=g["actual"].sum() / r["actual"].sum(),
+                                lines=len(g[["item_id", "store_id"]].drop_duplicates())) for v, g in r.groupby("velocity")]
+    return pd.concat(parts, ignore_index=True)
+
+
 def luck(mean: np.ndarray) -> np.ndarray:
     """Average miss if the forecast were exactly right on average and customers bought at random (Poisson). Real sales vary more than this."""
     m = np.maximum(mean, 1e-6)
@@ -168,6 +178,7 @@ def mixes(r: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     r = with_simple(calibrate.load_average(calibrate.SEEDS))
     by_level(r).to_csv(METRICS / "error_by_level.csv", index=False)
+    velocity_levels(r).to_csv(METRICS / "error_by_velocity.csv", index=False)
     sources(r).to_csv(METRICS / "error_sources.csv", index=False)
     mixes(r).to_csv(METRICS / "model_mixes.csv", index=False)
     write_report()
@@ -207,6 +218,18 @@ def write_report() -> None:
     best_mix = (mix["model_alone_wape"] - mix["mix_wape"]).max()
     dead = part.loc[("dead", "no sale in the last 13 weeks")]
     alive = part.loc[("dead", "sold in the last 13 weeks"), "wape"]
+    groups = pd.read_csv(METRICS / "error_by_velocity.csv").set_index(["velocity", "level", "period"])
+    high, low = groups.loc[("high", "One product in one store", "one week")], groups.loc[("low", "One product in one store", "one week")]
+    velocity_table = md_table(pd.DataFrame([{"What is forecast": n, "High velocity": pct(groups.loc[("high", n, "one week"), "model_wape"]),
+                                             "4-week average, high": pct(groups.loc[("high", n, "one week"), "simple_wape"]),
+                                             "Low velocity": pct(groups.loc[("low", n, "one week"), "model_wape"]),
+                                             "4-week average, low": pct(groups.loc[("low", n, "one week"), "simple_wape"])} for n in LEVELS]))
+    cut, (first, end) = (load_config()["segments"][k] for k in ("high_velocity_units", "velocity_weeks"))
+    test = pd.read_csv(METRICS / "split_model_test.csv").set_index(["model", "velocity"])
+    gain = test.loc[(calibrate.FINAL, "all"), "wape"] - test.loc[("Separate models", "all"), "wape"]
+    split_text = (f"Training a separate model for each group changed the error from {test.loc[(calibrate.FINAL, 'all'), 'wape']:.2%} to "
+                  f"{test.loc[('Separate models', 'all'), 'wape']:.2%} on 2 stores. " + ("We use one model for both, because the rule asked for a gain of 0.1 points." if gain < 0.001
+                  else "That passes the 0.1-point rule."))
     (report.REPORTS / "forecast_error.md").write_text(f"""# Where the forecast error comes from
 
 17 December 2026. Scores cover weeks 242 to 265. The final test weeks (266 to 277) have not been used. Error is WAPE: the total miss as a share of units sold.
@@ -231,6 +254,14 @@ Adding up does not make the model better. Misses in both directions cancel out, 
 - **But most of the total error comes from steady sellers**, because they make up most of the units.
 - **Luck** is the miss we would expect even if the model knew each product's true average and customers bought at random. It is an estimate. Real sales jump around more than this, so the part no model can remove is probably larger.
 
+## High and low velocity
+
+High velocity means at least {cut} units a week in that store, on average over weeks {first} to {end}. The groups were fixed before validation and never change.
+
+{velocity_table}
+
+High-velocity lines are {high["lines"] / (high["lines"] + low["lines"]):.0%} of all lines and {high["share_of_units"]:.0%} of units. Targets by group: beat the 4-week average for one product in one store, and stay under 10% for department and store totals. {split_text}
+
 ## What we tried, to bring it down
 
 Tested on 2 stores and 2 windows first. The rules were written before the tests ([docs/error_reduction_rules.md](../docs/error_reduction_rules.md)).
@@ -244,6 +275,7 @@ What did not help:
 - **Special methods for slow sellers.** The best one, TSB, had {pct(models.loc[("TSB", "slow"), "wape"])} error on slow sellers, against {pct(models.loc[("TSB", "slow"), "final_model_wape"])} for our model.
 - **Mixing the model with other methods.** The best mix gained {100 * max(best_mix, 0):.2f} points, below the 0.1 we asked for.
 - **A model trained on 4-week totals.** It had {pct(total["Model trained on 4-week totals"])} error on 2 stores, against {pct(total["Weekly forecasts added up"])} for the weekly forecasts added up.
+- **A separate model for each velocity group.** The gain was {100 * gain:.2f} points on 2 stores, and slow sellers' forecasts ran lower.
 - **Leaving out products that have stopped selling.** Lines with no sale in 13 weeks hold {pct(dead["share_of_error"])} of the error. Without them the figure would be {pct(alive)}. We keep them in, because that only changes what is counted.
 
 ## How this compares

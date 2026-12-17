@@ -63,6 +63,14 @@ These are possible stockouts. M5 cannot confirm them.
 | `bias_correction.csv` | Scores after each correction. `learned_from` is `others` (the other 5 windows) or `earlier` (earlier windows only, so origin 241 is not scored) |
 | `slow_seller_bias.csv` | Final model's bias for slow sellers in each window |
 | `range_methods.csv`, `range_segments.csv` | Share of results inside, below and above the likely range, its width as a share of units sold, and pinball loss. By method, and by segment for the chosen one |
+| `error_by_level.csv` | Error of the same forecasts added up to each planning level, for one week and for 4-week totals |
+| `error_by_velocity.csv` | The same, for high and low velocity apart |
+| `error_segments.csv` | Error for each group, one grouping at a time. `luck_wape` is an estimate of the miss that chance alone would cause. `share_beyond_luck` is the group's share of the rest |
+| `error_pairs.csv` | Error for two groupings at a time |
+| `error_concentration.csv`, `error_top_lines.csv` | How much of the error the worst lines hold, and the 50 worst |
+| `error_sources.csv` | Error by demand type, sales volume and dead lines, judged at each origin |
+| `model_mixes.csv`, `four_week_total_test.csv`, `split_model_test.csv` | Ideas tested to lower the error: mixing methods, training on 4-week totals, one model per velocity group |
+| `m5_by_level.csv` | Scores of the M5 winner and the best simple method, copied from the M5 paper. A different measure (WRMSSE) |
 | `patterns_*.csv` | Sales pattern tables from `patterns.py`, training weeks only. Effects are shares, so 0.05 means 5% higher. `low` and `high` are 95% ranges |
 
 ## Model features (`src/demand_forecast/features.py`)
@@ -87,6 +95,10 @@ Built in memory for each origin (the last known week). Everything uses weeks up 
 | `snap_days`, `snap_vs_last_4`, `snap_vs_last_week` | SNAP days in the target week, and the change from recent weeks |
 | `season_last_year` | How much the department's sales in that state moved at this time last year |
 | `scale` | Usual weekly sales of the line. The model learns sales relative to it |
+| `day_1` to `day_7` | Units sold on each of the last 7 days, where `day_1` is the latest |
+| `days_since_sale`, `zero_days_28` | Days since the last sale, and share of the last 28 days without a sale |
+| `last_3_days_vs_usual`, `weekend_share` | Last 3 days against the same weekdays before, and share of sales on weekends |
+| `state_mean_*`, `others_mean_*`, `others_shift` | Average sales of the product in other stores: same state, and all others. `others_shift` is their recent change |
 | `target_price`, `target_price_change` | The target week's real price. Only for measuring what knowing it is worth |
 
 A **gap** is a run of zero weeks that looks like missing stock: 2 or more weeks in which at least 5 units would normally have sold. It is a guess, because M5 has no stock records.

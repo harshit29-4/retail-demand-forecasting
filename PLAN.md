@@ -21,8 +21,8 @@ The project answers four questions:
 |---|---|---|
 | SQL data model and checks | Phases 3 to 5, `sql/`, `reports/data_quality_report.md` | Done |
 | Exploratory analysis with findings | Phase 6, three notebooks, two reports, 15 findings | Done |
-| Measuring forecast error for the business | Phases 9 to 11 | Final test to do |
-| SQL analysis and KPIs | Phase 13, `sql/04_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
+| Measuring forecast error for the business | Phases 9 to 11, `sql/04_error_analysis.sql`, `reports/error_analysis.md` | Done on validation weeks. Final test to do |
+| SQL analysis and KPIs | Phase 13, `sql/05_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
 | Stock decisions and scenarios | Phase 12 | First version |
 | Dashboard | Phase 13 | To do. Was optional, now required |
 | Executive summary and story | Phase 13 | To do |
@@ -88,6 +88,13 @@ M5 covers 29 January 2011 to 22 May 2016. That is 277 complete weeks, plus 2 lef
 - The chosen model beats the best simple baseline on WAPE in validation and in the final test.
 - Total bias is within ±5%.
 - The 80% forecast interval contains the actual value 75% to 85% of the time.
+
+Added on 17 December, because Harshit asked for an error below 10%:
+
+- **Department and store totals: under 10% error.** This is where budgets and staffing are planned.
+- **One product in one store: lower error than the 4-week average, in both velocity groups.** Under 10% is not realistic there for any method we know of. `reports/forecast_error.md` explains why.
+
+High velocity means at least 10 units a week in that store over weeks 216 to 241. Every result shows both groups and the total.
 
 If a target is missed, we report that. A simple baseline winning is a valid result.
 
@@ -226,6 +233,7 @@ Work from simple to complex, and stop adding complexity when validation stops im
 - Run the final test once.
 - Report the error at every planning level: product in a store, product, department in a store, store, and total, for single weeks and 4-week totals.
 - Break errors down by horizon, product, store, department and demand type. Separate under-forecasting from over-forecasting.
+- Rerun the error analysis (`sql/04_error_analysis.sql`) on the test weeks, with the same groups: velocity, sales pattern, department, store, price, trend, SNAP, events and weeks ahead.
 - Review the 20 largest misses by hand and note the likely cause of each.
 - Check interval coverage.
 - Translate errors into units short and units in excess, and then into cost under the stated assumptions.
@@ -237,6 +245,7 @@ Work from simple to complex, and stop adding complexity when validation stops im
 
 - Simulate a weekly review. Each store orders up to a target level: expected demand over the lead time plus one review week, plus safety stock.
 - Set safety stock as the service-level z-score times the standard deviation of the **total** forecast error over that whole period, for each product and store. Do not scale up a one-week error. In the trial, that shortcut kept 93.7% of weeks free of stockouts, against 96.3% for the total-error method, with a target of 95%.
+- Report high and low velocity apart. For low velocity, compare the forecast with simple minimum stock rules, and recommend the one that costs less for the same service.
 - For slow sellers, also try the 95th percentile of past errors. Both methods reached only about 92.6% in the trial, so report slow sellers separately.
 - Do not add up weekly 95% forecasts to get a multi-week 95% level. That overstates the stock needed.
 - Test the order timing with constant demand before using real data. My trial first had orders arriving one week early, which made every result look too good.
@@ -255,10 +264,10 @@ The simulation treats recorded sales as true demand, so it is best used to compa
 - Write a full report with a section that separates evidence from assumptions.
 - Make the core charts: actual against forecast with intervals and price-change or event weeks marked, error by segment, baseline against model, and service level against cost.
 - List the high-risk products with a suggested action for each.
-- **KPIs in SQL** (`sql/04_kpis.sql`), each with a written definition and an owner in `docs/kpi_definitions.md`: units and sales value, growth against last year, share of sales by department and store, product-weeks with no sales, price changes, forecast error and bias by planning level, simulated demand not met, and weeks of stock held. Use window functions, common table expressions and joins on the star schema, and check the totals against Phase 4.
-- **A dashboard, required.** Four pages: overview (KPIs and trend), sales insights (store, department, SNAP, events, prices), forecast (actual against forecast with the range, error by level) and stock (service level against stock, list of products at risk). Filters for state, store and department. It reads small summary files and never the raw M5 data.
+- **KPIs in SQL** (`sql/05_kpis.sql`), each with a written definition and an owner in `docs/kpi_definitions.md`: units and sales value, growth against last year, share of sales by department and store, product-weeks with no sales, price changes, forecast error and bias by planning level, simulated demand not met, and weeks of stock held. Use window functions, common table expressions and joins on the star schema, and check the totals against Phase 4.
+- **A dashboard, required.** Four pages: overview (KPIs and trend), sales insights (store, department, SNAP, events, prices), forecast (actual against forecast with the range, error by level and by group) and stock (service level against stock, list of products at risk). Filters for state, store, department and velocity. It reads small summary files and never the raw M5 data.
 - **Tell one story:** what happened to sales, why, what will sell next, what to order, and what it is worth. Lead with the business answer. Keep the model to one section.
-- **Output:** `sql/04_kpis.sql`, `docs/kpi_definitions.md`, `dashboard/`, `reports/executive_summary.md`, `reports/final_report.md`, `reports/figures/`
+- **Output:** `sql/05_kpis.sql`, `docs/kpi_definitions.md`, `dashboard/`, `reports/executive_summary.md`, `reports/final_report.md`, `reports/figures/`
 - **Done when:** someone outside the project can read the summary and state the recommendation, and can answer "which store and department need attention?" from the dashboard alone.
 
 ### Phase 14: Reproducibility

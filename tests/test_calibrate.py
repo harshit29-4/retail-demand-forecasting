@@ -58,7 +58,9 @@ def test_final_forecast_uses_the_frozen_settings_and_ignores_the_future(monkeypa
     from demand_forecast import final, train
     from test_leakage import make_weekly
     monkeypatch.setitem(train.PARAMS, "min_data_in_leaf", 10)
-    frozen = final.load_frozen() | {"lightgbm": dict(train.PARAMS), "seeds": [42, 1]}
+    frozen = final.load_frozen()
+    own = dict(train.settings()[frozen["setting"]].params)
+    frozen |= {"lightgbm": {**train.PARAMS, **own}, "seeds": [42, 1]}
     weekly = make_weekly()
     changed = weekly.assign(units_sold=weekly["units_sold"].mask(weekly["week"] > 100, 400.0))
     lines = len(weekly[weekly["week"] <= 100].drop_duplicates(["item_id", "store_id"]))

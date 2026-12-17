@@ -28,3 +28,5 @@ Harshit asked to separate fast and slow sellers. Written before testing separate
 - **Seventh setting:** one model trained on high-velocity lines and another on low-velocity lines, otherwise the same as the chosen version. Same 2 stores and windows, and the same 0.1-point rule.
 - **Targets.** Department and store level: under 10% error. One product in one store: lower error than the 4-week average, in each group. These targets were set after seeing validation scores, so only the final test can confirm them.
 - Leaving a group out of the scores is not allowed. Every result shows both groups and the total.
+
+**Result, 17 December:** separate models scored 37.48% against 37.51% for one model, so the gain was 0.03 points. Bias for low velocity went from -6.1% to -9.1%. The rule asks for 0.1 points, so we keep one model. One setting is left unused.

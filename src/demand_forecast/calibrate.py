@@ -303,7 +303,7 @@ Of the 4 ways we tried to build the range, this one had the best score ({ways.lo
 - Choices were made on the same weeks that are scored here, so expect the final test to be slightly worse.
 - The range assumes that future errors look like recent ones. A sudden change, such as CA_2's jump in sales, would break that.
 - A range for one product and week can't be added up to get a range for several weeks. Phase 12 needs its own.
-- The other methods ran with one sensible setting each. Our model had 26 versions tried, so it got more attention.
+- The other methods ran with one sensible setting each. Our model had 27 versions tried, so it got more attention.
 - We did not test models that learn the range directly, or matching product forecasts to store totals. Both are slow or heavy on memory.
 
 Every number comes from `outputs/metrics/`: `model_comparison.csv`, `bias_correction.csv`, `slow_seller_bias.csv`, `range_methods.csv`, `range_segments.csv` and `experiments.csv`.
