@@ -10,3 +10,4 @@ pytest
 PyYAML
 scikit-learn
 statsmodels
+streamlit

@@ -7,7 +7,8 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 ## Start here
 
 - [reports/executive_summary.md](reports/executive_summary.md): **the answer on one page**
-- `dashboard/index.html`: **the dashboard**. Double-click it, no setup needed
+- `app/`: **the dashboard**. Start it with `python -m streamlit run app/streamlit_app.py`
+- `dashboard/index.html`: an older one-file version of the dashboard that opens with a double-click
 - [reports/final_report.md](reports/final_report.md): the full story, with evidence and assumptions kept apart
 - [docs/kpi_definitions.md](docs/kpi_definitions.md) and [sql/05_kpis.sql](sql/05_kpis.sql): every KPI, its owner and its SQL
 - [HANDOFF.md](HANDOFF.md): current state, numbers so far and known traps
@@ -43,7 +44,8 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 | `models/` | Saved models |
 | `outputs/forecasts/`, `outputs/metrics/` | Forecasts and scores |
 | `reports/`, `reports/figures/` | Reports and charts |
-| `dashboard/` | The dashboard page and its template |
+| `app/` | The Streamlit dashboard and the small summary tables it reads |
+| `dashboard/` | The older one-file dashboard and its template |
 | `tests/` | Automated tests |
 
 Git ignores the contents of `data/`, `models/` and `outputs/forecasts/`.

@@ -1,0 +1,203 @@
+store_id,dept_id,speed,source,units,units_last_year
+CA_1,FOODS_1,high,2. Launched during last year,4207.0,7282.0
+CA_1,FOODS_1,high,3. Long gap in either year,18284.0,19487.0
+CA_1,FOODS_1,high,4. Sold steadily in both years,57835.0,64792.0
+CA_1,FOODS_1,low,2. Launched during last year,808.0,697.0
+CA_1,FOODS_1,low,3. Long gap in either year,20037.0,18435.0
+CA_1,FOODS_1,low,4. Sold steadily in both years,16988.0,16814.0
+CA_1,FOODS_2,high,2. Launched during last year,4371.0,2146.0
+CA_1,FOODS_2,high,3. Long gap in either year,20742.0,17013.0
+CA_1,FOODS_2,high,4. Sold steadily in both years,79796.0,83071.0
+CA_1,FOODS_2,low,1. New this year,441.0,0.0
+CA_1,FOODS_2,low,2. Launched during last year,7148.0,5846.0
+CA_1,FOODS_2,low,3. Long gap in either year,30104.0,25146.0
+CA_1,FOODS_2,low,4. Sold steadily in both years,42866.0,40316.0
+CA_1,FOODS_3,high,2. Launched during last year,17620.0,7628.0
+CA_1,FOODS_3,high,3. Long gap in either year,115884.0,137660.0
+CA_1,FOODS_3,high,4. Sold steadily in both years,481625.0,507096.0
+CA_1,FOODS_3,low,1. New this year,430.0,0.0
+CA_1,FOODS_3,low,2. Launched during last year,13318.0,6977.0
+CA_1,FOODS_3,low,3. Long gap in either year,57544.0,64958.0
+CA_1,FOODS_3,low,4. Sold steadily in both years,68254.0,68600.0
+CA_2,FOODS_1,high,2. Launched during last year,3978.0,2850.0
+CA_2,FOODS_1,high,3. Long gap in either year,13120.0,9318.0
+CA_2,FOODS_1,high,4. Sold steadily in both years,91990.0,67772.0
+CA_2,FOODS_1,low,2. Launched during last year,1159.0,518.0
+CA_2,FOODS_1,low,3. Long gap in either year,21765.0,14248.0
+CA_2,FOODS_1,low,4. Sold steadily in both years,25604.0,21732.0
+CA_2,FOODS_2,high,1. New this year,28261.0,0.0
+CA_2,FOODS_2,high,3. Long gap in either year,10879.0,6978.0
+CA_2,FOODS_2,high,4. Sold steadily in both years,17975.0,13541.0
+CA_2,FOODS_2,low,1. New this year,58141.0,0.0
+CA_2,FOODS_2,low,2. Launched during last year,8148.0,1500.0
+CA_2,FOODS_2,low,3. Long gap in either year,27622.0,8604.0
+CA_2,FOODS_2,low,4. Sold steadily in both years,7896.0,7824.0
+CA_2,FOODS_3,high,1. New this year,3213.0,0.0
+CA_2,FOODS_3,high,2. Launched during last year,7779.0,2755.0
+CA_2,FOODS_3,high,3. Long gap in either year,88388.0,48480.0
+CA_2,FOODS_3,high,4. Sold steadily in both years,339281.0,227526.0
+CA_2,FOODS_3,low,1. New this year,2250.0,0.0
+CA_2,FOODS_3,low,2. Launched during last year,25930.0,9444.0
+CA_2,FOODS_3,low,3. Long gap in either year,75455.0,44844.0
+CA_2,FOODS_3,low,4. Sold steadily in both years,84106.0,61515.0
+CA_3,FOODS_1,high,2. Launched during last year,4003.0,3029.0
+CA_3,FOODS_1,high,3. Long gap in either year,19255.0,15036.0
+CA_3,FOODS_1,high,4. Sold steadily in both years,96039.0,91259.0
+CA_3,FOODS_1,low,2. Launched during last year,1127.0,622.0
+CA_3,FOODS_1,low,3. Long gap in either year,13841.0,13125.0
+CA_3,FOODS_1,low,4. Sold steadily in both years,23486.0,23055.0
+CA_3,FOODS_2,high,2. Launched during last year,9781.0,5343.0
+CA_3,FOODS_2,high,3. Long gap in either year,7954.0,4699.0
+CA_3,FOODS_2,high,4. Sold steadily in both years,148484.0,146604.0
+CA_3,FOODS_2,low,1. New this year,589.0,0.0
+CA_3,FOODS_2,low,2. Launched during last year,5354.0,5017.0
+CA_3,FOODS_2,low,3. Long gap in either year,17718.0,12411.0
+CA_3,FOODS_2,low,4. Sold steadily in both years,53991.0,52899.0
+CA_3,FOODS_3,high,1. New this year,693.0,0.0
+CA_3,FOODS_3,high,2. Launched during last year,22410.0,11889.0
+CA_3,FOODS_3,high,3. Long gap in either year,51438.0,75847.0
+CA_3,FOODS_3,high,4. Sold steadily in both years,829272.0,901387.0
+CA_3,FOODS_3,low,1. New this year,451.0,0.0
+CA_3,FOODS_3,low,2. Launched during last year,10134.0,6640.0
+CA_3,FOODS_3,low,3. Long gap in either year,50601.0,53572.0
+CA_3,FOODS_3,low,4. Sold steadily in both years,69868.0,72415.0
+CA_4,FOODS_1,high,2. Launched during last year,549.0,989.0
+CA_4,FOODS_1,high,3. Long gap in either year,5882.0,2752.0
+CA_4,FOODS_1,high,4. Sold steadily in both years,38289.0,34578.0
+CA_4,FOODS_1,low,2. Launched during last year,1346.0,847.0
+CA_4,FOODS_1,low,3. Long gap in either year,16446.0,13564.0
+CA_4,FOODS_1,low,4. Sold steadily in both years,20611.0,19573.0
+CA_4,FOODS_2,high,2. Launched during last year,1329.0,879.0
+CA_4,FOODS_2,high,3. Long gap in either year,7306.0,5155.0
+CA_4,FOODS_2,high,4. Sold steadily in both years,38614.0,36030.0
+CA_4,FOODS_2,low,1. New this year,979.0,0.0
+CA_4,FOODS_2,low,2. Launched during last year,6842.0,5081.0
+CA_4,FOODS_2,low,3. Long gap in either year,28649.0,22332.0
+CA_4,FOODS_2,low,4. Sold steadily in both years,40257.0,36493.0
+CA_4,FOODS_3,high,2. Launched during last year,4215.0,2014.0
+CA_4,FOODS_3,high,3. Long gap in either year,43932.0,47664.0
+CA_4,FOODS_3,high,4. Sold steadily in both years,184810.0,191418.0
+CA_4,FOODS_3,low,1. New this year,996.0,0.0
+CA_4,FOODS_3,low,2. Launched during last year,11011.0,6474.0
+CA_4,FOODS_3,low,3. Long gap in either year,48383.0,55790.0
+CA_4,FOODS_3,low,4. Sold steadily in both years,84450.0,91624.0
+TX_1,FOODS_1,high,2. Launched during last year,2934.0,1490.0
+TX_1,FOODS_1,high,3. Long gap in either year,5278.0,4361.0
+TX_1,FOODS_1,high,4. Sold steadily in both years,43039.0,36934.0
+TX_1,FOODS_1,low,2. Launched during last year,675.0,496.0
+TX_1,FOODS_1,low,3. Long gap in either year,18613.0,18374.0
+TX_1,FOODS_1,low,4. Sold steadily in both years,12974.0,13200.0
+TX_1,FOODS_2,high,2. Launched during last year,2338.0,1775.0
+TX_1,FOODS_2,high,3. Long gap in either year,13257.0,10541.0
+TX_1,FOODS_2,high,4. Sold steadily in both years,50621.0,49318.0
+TX_1,FOODS_2,low,1. New this year,391.0,0.0
+TX_1,FOODS_2,low,2. Launched during last year,6143.0,4440.0
+TX_1,FOODS_2,low,3. Long gap in either year,29357.0,26525.0
+TX_1,FOODS_2,low,4. Sold steadily in both years,28736.0,29480.0
+TX_1,FOODS_3,high,2. Launched during last year,5862.0,2850.0
+TX_1,FOODS_3,high,3. Long gap in either year,48713.0,59639.0
+TX_1,FOODS_3,high,4. Sold steadily in both years,331255.0,347330.0
+TX_1,FOODS_3,low,2. Launched during last year,7229.0,4594.0
+TX_1,FOODS_3,low,3. Long gap in either year,57218.0,61237.0
+TX_1,FOODS_3,low,4. Sold steadily in both years,58022.0,63116.0
+TX_2,FOODS_1,high,2. Launched during last year,3752.0,3328.0
+TX_2,FOODS_1,high,3. Long gap in either year,8614.0,7018.0
+TX_2,FOODS_1,high,4. Sold steadily in both years,46101.0,49060.0
+TX_2,FOODS_1,low,2. Launched during last year,864.0,735.0
+TX_2,FOODS_1,low,3. Long gap in either year,17361.0,14995.0
+TX_2,FOODS_1,low,4. Sold steadily in both years,15780.0,15624.0
+TX_2,FOODS_2,high,2. Launched during last year,2774.0,1193.0
+TX_2,FOODS_2,high,3. Long gap in either year,15948.0,13269.0
+TX_2,FOODS_2,high,4. Sold steadily in both years,63028.0,57751.0
+TX_2,FOODS_2,low,1. New this year,205.0,0.0
+TX_2,FOODS_2,low,2. Launched during last year,6680.0,5049.0
+TX_2,FOODS_2,low,3. Long gap in either year,33009.0,27224.0
+TX_2,FOODS_2,low,4. Sold steadily in both years,32155.0,31388.0
+TX_2,FOODS_3,high,2. Launched during last year,8637.0,5655.0
+TX_2,FOODS_3,high,3. Long gap in either year,75929.0,84979.0
+TX_2,FOODS_3,high,4. Sold steadily in both years,447505.0,463188.0
+TX_2,FOODS_3,low,1. New this year,331.0,0.0
+TX_2,FOODS_3,low,2. Launched during last year,9575.0,5164.0
+TX_2,FOODS_3,low,3. Long gap in either year,63206.0,61457.0
+TX_2,FOODS_3,low,4. Sold steadily in both years,66579.0,64092.0
+TX_3,FOODS_1,high,2. Launched during last year,3029.0,3392.0
+TX_3,FOODS_1,high,3. Long gap in either year,6009.0,4161.0
+TX_3,FOODS_1,high,4. Sold steadily in both years,56368.0,49277.0
+TX_3,FOODS_1,low,2. Launched during last year,721.0,594.0
+TX_3,FOODS_1,low,3. Long gap in either year,23286.0,20093.0
+TX_3,FOODS_1,low,4. Sold steadily in both years,13013.0,12997.0
+TX_3,FOODS_2,high,2. Launched during last year,5421.0,2665.0
+TX_3,FOODS_2,high,3. Long gap in either year,22682.0,17292.0
+TX_3,FOODS_2,high,4. Sold steadily in both years,73041.0,67123.0
+TX_3,FOODS_2,low,1. New this year,1210.0,0.0
+TX_3,FOODS_2,low,2. Launched during last year,9452.0,5760.0
+TX_3,FOODS_2,low,3. Long gap in either year,35011.0,27899.0
+TX_3,FOODS_2,low,4. Sold steadily in both years,27465.0,25697.0
+TX_3,FOODS_3,high,1. New this year,554.0,0.0
+TX_3,FOODS_3,high,2. Launched during last year,11335.0,7598.0
+TX_3,FOODS_3,high,3. Long gap in either year,67874.0,68078.0
+TX_3,FOODS_3,high,4. Sold steadily in both years,383976.0,390437.0
+TX_3,FOODS_3,low,1. New this year,184.0,0.0
+TX_3,FOODS_3,low,2. Launched during last year,7508.0,4453.0
+TX_3,FOODS_3,low,3. Long gap in either year,59872.0,55290.0
+TX_3,FOODS_3,low,4. Sold steadily in both years,72498.0,73485.0
+WI_1,FOODS_1,high,2. Launched during last year,785.0,2141.0
+WI_1,FOODS_1,high,3. Long gap in either year,13147.0,4561.0
+WI_1,FOODS_1,high,4. Sold steadily in both years,61635.0,61009.0
+WI_1,FOODS_1,low,2. Launched during last year,1425.0,879.0
+WI_1,FOODS_1,low,3. Long gap in either year,14064.0,11753.0
+WI_1,FOODS_1,low,4. Sold steadily in both years,24241.0,22274.0
+WI_1,FOODS_2,high,2. Launched during last year,6354.0,3626.0
+WI_1,FOODS_2,high,3. Long gap in either year,21134.0,13776.0
+WI_1,FOODS_2,high,4. Sold steadily in both years,92282.0,82161.0
+WI_1,FOODS_2,low,1. New this year,1024.0,0.0
+WI_1,FOODS_2,low,2. Launched during last year,8305.0,6772.0
+WI_1,FOODS_2,low,3. Long gap in either year,39812.0,25128.0
+WI_1,FOODS_2,low,4. Sold steadily in both years,45117.0,40679.0
+WI_1,FOODS_3,high,2. Launched during last year,8925.0,4543.0
+WI_1,FOODS_3,high,3. Long gap in either year,77603.0,74814.0
+WI_1,FOODS_3,high,4. Sold steadily in both years,331683.0,333516.0
+WI_1,FOODS_3,low,1. New this year,336.0,0.0
+WI_1,FOODS_3,low,2. Launched during last year,10551.0,6275.0
+WI_1,FOODS_3,low,3. Long gap in either year,63266.0,64020.0
+WI_1,FOODS_3,low,4. Sold steadily in both years,81259.0,83318.0
+WI_2,FOODS_1,high,2. Launched during last year,1659.0,1518.0
+WI_2,FOODS_1,high,3. Long gap in either year,13184.0,4910.0
+WI_2,FOODS_1,high,4. Sold steadily in both years,72765.0,74569.0
+WI_2,FOODS_1,low,2. Launched during last year,398.0,352.0
+WI_2,FOODS_1,low,3. Long gap in either year,22931.0,17173.0
+WI_2,FOODS_1,low,4. Sold steadily in both years,14987.0,13249.0
+WI_2,FOODS_2,high,2. Launched during last year,6718.0,4354.0
+WI_2,FOODS_2,high,3. Long gap in either year,51015.0,42276.0
+WI_2,FOODS_2,high,4. Sold steadily in both years,165333.0,150958.0
+WI_2,FOODS_2,low,1. New this year,1437.0,0.0
+WI_2,FOODS_2,low,2. Launched during last year,9165.0,6059.0
+WI_2,FOODS_2,low,3. Long gap in either year,69958.0,25157.0
+WI_2,FOODS_2,low,4. Sold steadily in both years,35591.0,30457.0
+WI_2,FOODS_3,high,2. Launched during last year,11292.0,6566.0
+WI_2,FOODS_3,high,3. Long gap in either year,88715.0,95973.0
+WI_2,FOODS_3,high,4. Sold steadily in both years,457994.0,436758.0
+WI_2,FOODS_3,low,1. New this year,876.0,0.0
+WI_2,FOODS_3,low,2. Launched during last year,10180.0,5392.0
+WI_2,FOODS_3,low,3. Long gap in either year,74729.0,65564.0
+WI_2,FOODS_3,low,4. Sold steadily in both years,78848.0,78606.0
+WI_3,FOODS_1,high,2. Launched during last year,1259.0,1157.0
+WI_3,FOODS_1,high,3. Long gap in either year,13577.0,3802.0
+WI_3,FOODS_1,high,4. Sold steadily in both years,47568.0,34189.0
+WI_3,FOODS_1,low,2. Launched during last year,944.0,546.0
+WI_3,FOODS_1,low,3. Long gap in either year,18326.0,14263.0
+WI_3,FOODS_1,low,4. Sold steadily in both years,14225.0,11950.0
+WI_3,FOODS_2,high,2. Launched during last year,4510.0,2164.0
+WI_3,FOODS_2,high,3. Long gap in either year,20236.0,13490.0
+WI_3,FOODS_2,high,4. Sold steadily in both years,63820.0,51214.0
+WI_3,FOODS_2,low,1. New this year,184.0,0.0
+WI_3,FOODS_2,low,2. Launched during last year,5123.0,4036.0
+WI_3,FOODS_2,low,3. Long gap in either year,51700.0,29923.0
+WI_3,FOODS_2,low,4. Sold steadily in both years,27557.0,25514.0
+WI_3,FOODS_3,high,2. Launched during last year,8612.0,3478.0
+WI_3,FOODS_3,high,3. Long gap in either year,84742.0,77371.0
+WI_3,FOODS_3,high,4. Sold steadily in both years,410410.0,349678.0
+WI_3,FOODS_3,low,1. New this year,175.0,0.0
+WI_3,FOODS_3,low,2. Launched during last year,10093.0,4452.0
+WI_3,FOODS_3,low,3. Long gap in either year,79686.0,60867.0
+WI_3,FOODS_3,low,4. Sold steadily in both years,65131.0,65272.0

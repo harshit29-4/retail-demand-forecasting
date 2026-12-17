@@ -1,0 +1,4 @@
+# Only what the app needs. The modelling packages are in requirements.txt in the main folder.
+streamlit==1.68.0
+pandas==3.1.2
+altair==6.4.0

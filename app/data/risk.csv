@@ -1,0 +1,51 @@
+place,item_id,store_id,dept_id,speed,demand_met,short_weeks,suggested_action
+1,FOODS_3_120,TX_2,FOODS_3,high,0.865,4.0,Short in 4 or more weeks: raise its target
+2,FOODS_1_096,WI_2,FOODS_1,high,0.97,6.0,Short in 4 or more weeks: raise its target
+3,FOODS_3_090,WI_3,FOODS_3,high,0.917,6.0,Short in 4 or more weeks: raise its target
+4,FOODS_2_352,CA_3,FOODS_2,low,0.874,5.0,Short in 4 or more weeks: raise its target
+5,FOODS_2_029,CA_3,FOODS_2,low,0.901,6.0,Short in 4 or more weeks: raise its target
+6,FOODS_3_090,TX_1,FOODS_3,high,0.907,5.0,Short in 4 or more weeks: raise its target
+7,FOODS_3_382,CA_3,FOODS_3,high,0.309,5.0,Short in 4 or more weeks: raise its target
+8,FOODS_3_282,CA_3,FOODS_3,high,0.939,6.0,Short in 4 or more weeks: raise its target
+9,FOODS_3_120,CA_2,FOODS_3,high,0.951,5.0,Short in 4 or more weeks: raise its target
+10,FOODS_2_115,WI_2,FOODS_2,low,0.888,8.0,Short in 4 or more weeks: raise its target
+11,FOODS_3_083,CA_3,FOODS_3,high,0.915,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+12,FOODS_3_069,WI_3,FOODS_3,low,0.448,2.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+13,FOODS_1_055,WI_3,FOODS_1,high,0.749,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+14,FOODS_3_069,WI_2,FOODS_3,high,0.555,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+15,FOODS_3_090,TX_2,FOODS_3,high,0.946,4.0,Short in 4 or more weeks: raise its target
+16,FOODS_2_368,WI_2,FOODS_2,high,0.947,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+17,FOODS_1_180,CA_3,FOODS_1,low,0.835,1.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+18,FOODS_2_282,WI_2,FOODS_2,high,0.917,4.0,Short in 4 or more weeks: raise its target
+19,FOODS_2_056,WI_2,FOODS_2,high,0.951,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+20,FOODS_3_090,TX_3,FOODS_3,high,0.953,6.0,Short in 4 or more weeks: raise its target
+21,FOODS_3_516,CA_3,FOODS_3,high,0.923,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+22,FOODS_2_380,WI_2,FOODS_2,high,0.919,4.0,Short in 4 or more weeks: raise its target
+23,FOODS_3_723,WI_2,FOODS_3,high,0.901,6.0,Short in 4 or more weeks: raise its target
+24,FOODS_2_183,WI_2,FOODS_2,high,0.95,2.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+25,FOODS_3_516,WI_2,FOODS_3,high,0.941,5.0,Short in 4 or more weeks: raise its target
+26,FOODS_3_516,CA_2,FOODS_3,high,0.895,4.0,Short in 4 or more weeks: raise its target
+27,FOODS_3_811,WI_2,FOODS_3,high,0.924,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+28,FOODS_2_293,WI_2,FOODS_2,high,0.824,4.0,Short in 4 or more weeks: raise its target
+29,FOODS_3_069,WI_1,FOODS_3,low,0.521,2.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+30,FOODS_3_194,WI_1,FOODS_3,high,0.851,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+31,FOODS_2_255,TX_3,FOODS_2,low,0.736,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+32,FOODS_2_103,WI_2,FOODS_2,high,0.858,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+33,FOODS_3_282,WI_3,FOODS_3,high,0.952,5.0,Short in 4 or more weeks: raise its target
+34,FOODS_3_540,CA_2,FOODS_3,high,0.913,4.0,Short in 4 or more weeks: raise its target
+35,FOODS_3_681,TX_1,FOODS_3,high,0.878,4.0,Short in 4 or more weeks: raise its target
+36,FOODS_3_066,CA_2,FOODS_3,high,0.884,8.0,Short in 4 or more weeks: raise its target
+37,FOODS_2_266,WI_3,FOODS_2,high,0.914,2.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+38,FOODS_3_066,CA_3,FOODS_3,high,0.898,4.0,Short in 4 or more weeks: raise its target
+39,FOODS_2_368,WI_3,FOODS_2,high,0.945,4.0,Short in 4 or more weeks: raise its target
+40,FOODS_1_055,TX_1,FOODS_1,high,0.724,1.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+41,FOODS_3_099,WI_3,FOODS_3,high,0.902,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+42,FOODS_2_368,TX_3,FOODS_2,high,0.949,6.0,Short in 4 or more weeks: raise its target
+43,FOODS_1_055,CA_3,FOODS_1,high,0.901,4.0,Short in 4 or more weeks: raise its target
+44,FOODS_2_368,TX_2,FOODS_2,high,0.942,4.0,Short in 4 or more weeks: raise its target
+45,FOODS_2_255,CA_1,FOODS_2,low,0.677,1.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+46,FOODS_2_316,CA_3,FOODS_2,low,0.862,4.0,Short in 4 or more weeks: raise its target
+47,FOODS_2_255,TX_2,FOODS_2,low,0.637,3.0,"Short in 1 to 3 weeks: review by hand, likely a one-off jump"
+48,FOODS_3_083,WI_2,FOODS_3,high,0.942,6.0,Short in 4 or more weeks: raise its target
+49,FOODS_3_607,TX_2,FOODS_3,high,0.942,5.0,Short in 4 or more weeks: raise its target
+50,FOODS_2_368,CA_3,FOODS_2,high,0.938,5.0,Short in 4 or more weeks: raise its target
