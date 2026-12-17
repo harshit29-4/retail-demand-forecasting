@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (141 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (152 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -249,21 +249,21 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Stakeholder Deliverables
 
-- [ ] **Write an executive summary:** One page
-- [ ] **Explain forecast limitations:** Sales are not demand, simulated stock, old data
-- [ ] **Present key business findings:** 5 to 8 findings from Phase 6
-- [ ] **Show representative forecast charts:** Good, typical and poor examples
-- [ ] **Recommend replenishment actions:** By product group, with the reason
-- [ ] **Separate evidence from assumptions:** A dedicated table in the report
+- [x] **Write an executive summary:** One page
+- [x] **Explain forecast limitations:** Sales are not demand, simulated stock, old data
+- [x] **Present key business findings:** 5 to 8 findings from Phase 6
+- [x] **Show representative forecast charts:** Good, typical and poor examples
+- [x] **Recommend replenishment actions:** By product group, with the reason
+- [x] **Separate evidence from assumptions:** A dedicated table in the report
 
 ### Visualization
 
-- [ ] **Plot actual and predicted demand:** Selected products and department totals
-- [ ] **Show forecast intervals:** 80% band
-- [ ] **Highlight promotion periods:** Price-change and event weeks in M5, promotions in the companion data
-- [ ] **Display error by segment:** Department, store, demand type
+- [x] **Plot actual and predicted demand:** Selected products and department totals
+- [x] **Show forecast intervals:** 80% band
+- [x] **Highlight promotion periods:** Price-change and event weeks in M5, promotions in the companion data
+- [x] **Display error by segment:** Department, store, demand type
 - [x] **Compare baseline and candidate:** WAPE side by side
-- [ ] **Annotate unusual demand events:** Holidays and possible stockouts
+- [x] **Annotate unusual demand events:** Holidays and possible stockouts
 
 ## Phase 14: Reproducibility
 

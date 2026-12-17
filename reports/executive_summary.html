@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Order from the forecast, aim for 90% service, and look at WI_2 and CA_2 first</title><style>:root{color-scheme:light dark}body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:860px;margin:0 auto;padding:32px 20px 64px;color:#191919;background:#fff}
+h1{font-size:34px;line-height:1.15;margin:0 0 12px;text-wrap:balance}h2{font-size:23px;line-height:1.3;margin:40px 0 8px}h3{font-size:18px;margin:26px 0 4px}
+img{max-width:100%;background:#fff;border-radius:6px}table{border-collapse:collapse;font-size:14px;margin:16px 0;display:block;overflow-x:auto}
+td,th{border-bottom:1px solid #ddd;padding:7px 12px 7px 0;text-align:left;vertical-align:top}th{color:#5f5f5f;font-weight:600}code{font-size:.9em;overflow-wrap:anywhere}pre{overflow-x:auto;background:#f4f4f2;padding:12px;border-radius:6px}a{color:#1b64be}
+@media(prefers-color-scheme:dark){body{color:#efefef;background:#191919}td,th{border-color:#3a3a3a}th{color:#a6a6a6}pre{background:#262626}a{color:#6aabf1}}</style></head><body>
+<h1>Order from the forecast, aim for 90% service, and look at WI_2 and CA_2 first</h1>
+<p>Executive summary, 17 December 2026. Food sales in 10 Walmart stores, from the public M5 data up to 20 May 2016.</p>
+<h2>The answer</h2>
+<p><strong>Ordering from our weekly forecast needs about 10% to 12% less stock than ordering from a 4-week average, with the same share of demand met.</strong> That is about $91k to $109k less money tied up in stock, measured with a 95% service target for the 4-week average. This part is simulated, because the data has no stock records, and costs are our assumptions.</p>
+<table>
+<thead>
+<tr>
+  <th>Measure</th>
+  <th>Result</th>
+  <th>Compared with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Sales value, last 52 weeks</td>
+  <td>$25.0 million</td>
+  <td>+11.3% on the year before</td>
+</tr>
+<tr>
+  <td>Units sold</td>
+  <td>9.56 million</td>
+  <td>+8.1% on the year before</td>
+</tr>
+<tr>
+  <td>Forecast error, one product in one store in one week</td>
+  <td>33.2%</td>
+  <td>36.9% with a 4-week average</td>
+</tr>
+<tr>
+  <td>Forecast error, one department in one store in one week</td>
+  <td>5.7%</td>
+  <td>7.5% with a 4-week average</td>
+</tr>
+<tr>
+  <td>Stock needed for the same demand met (simulated)</td>
+  <td>10% to 12% less</td>
+  <td>than ordering from a 4-week average</td>
+</tr>
+</tbody>
+</table>
+<h2>What happened to sales</h2>
+<p>Units grew 8.1% in the last 52 weeks, but the growth is narrow. <strong>One store, CA_2, brought 55% of it.</strong> Without CA_2, growth was 3.9%. Most of the gain came from new products and products with long gaps in their sales. Only 27% came from products that sold steadily in both years. CA_2 jumped in June 2015, so that gain will not repeat in the next year-on-year comparison.</p>
+<h2>What to do</h2>
+<table>
+<thead>
+<tr>
+  <th>Who</th>
+  <th>Action</th>
+  <th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Replenishment planner</td>
+  <td>Place weekly orders from the forecast plus safety stock, for fast and slow sellers</td>
+  <td>Less stock for the same service in both periods tested</td>
+</tr>
+<tr>
+  <td>Operations lead</td>
+  <td>Start with a 90% service target. Move to 95% once real margin and holding costs confirm it</td>
+  <td>90% paid under every cost we tested. 95% adds $30k to $39k a year at our middle costs</td>
+</tr>
+<tr>
+  <td>Category manager</td>
+  <td>Check WI_2 and CA_2 first</td>
+  <td>Every department there is past a limit. In WI_2 FOODS_1 the forecast runs 11.9% low. For CA_2 as a whole, the simple average still beats the forecast</td>
+</tr>
+<tr>
+  <td>Buyers</td>
+  <td>Send planners a weekly list of products being paused, brought back or put on offer</td>
+  <td>Paused and returning products caused 14 of the 20 largest misses</td>
+</tr>
+</tbody>
+</table>
+<h2>What to keep in mind</h2>
+<ul>
+<li><strong>Sales are not demand.</strong> An empty shelf looks like zero demand in this data.</li>
+<li><strong>The safety stock method was changed after we saw first results</strong>, so no weeks are a fully clean check of the stock saving.</li>
+<li>The 5.7% department error belongs to the model we kept after the final test. The version picked before it scored 6.0%.</li>
+<li>Spoilage is not included, which matters for fresh food.</li>
+</ul>
+<p>More: final report, dashboard.</p>
+</body></html>

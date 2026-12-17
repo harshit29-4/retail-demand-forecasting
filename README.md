@@ -2,10 +2,14 @@
 
 Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
 
-**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The forecasting model is chosen and frozen. The one-time final test is done. On 12 unseen weeks, the model had 33.2% error for one product in one store in one week, against 36.9% for the best simple forecast. For a department in a store the error was 5.7%. An add-on called matching totals was chosen before the test, scored 6.0%, and was dropped afterwards. In a stock simulation, ordering from the model needed about 10% to 12% less stock than ordering from the 4-week average, for the same share of demand met. Next are the KPIs, the dashboard and the final report.
+**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The forecasting model is chosen and frozen. The one-time final test is done. On 12 unseen weeks, the model had 33.2% error for one product in one store in one week, against 36.9% for the best simple forecast. For a department in a store the error was 5.7%. An add-on called matching totals was chosen before the test, scored 6.0%, and was dropped afterwards. In a stock simulation, ordering from the model needed about 10% to 12% less stock than ordering from the 4-week average, for the same share of demand met. The KPIs, the dashboard, the executive summary and the final report are done. Next is a clean rebuild of the whole project.
 
 ## Start here
 
+- [reports/executive_summary.md](reports/executive_summary.md): **the answer on one page**
+- `dashboard/index.html`: **the dashboard**. Double-click it, no setup needed
+- [reports/final_report.md](reports/final_report.md): the full story, with evidence and assumptions kept apart
+- [docs/kpi_definitions.md](docs/kpi_definitions.md) and [sql/05_kpis.sql](sql/05_kpis.sql): every KPI, its owner and its SQL
 - [HANDOFF.md](HANDOFF.md): current state, numbers so far and known traps
 - [PLAN.md](PLAN.md): the full plan, phase by phase
 - [reports/one_store_report.md](reports/one_store_report.md): first results
@@ -39,6 +43,7 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 | `models/` | Saved models |
 | `outputs/forecasts/`, `outputs/metrics/` | Forecasts and scores |
 | `reports/`, `reports/figures/` | Reports and charts |
+| `dashboard/` | The dashboard page and its template |
 | `tests/` | Automated tests |
 
 Git ignores the contents of `data/`, `models/` and `outputs/forecasts/`.

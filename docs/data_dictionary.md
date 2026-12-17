@@ -60,6 +60,7 @@ These are possible stockouts. M5 cannot confirm them.
 | `stock_stores.csv`, `stock_weekly.csv` | Results by store and department, and by week. For the dashboard |
 | `stock_risk_lines.csv`, `stock_concentration.csv` | The 50 lines that lose the most margin, with a suggested action, and how few lines hold the shortages |
 | `stock_lines_used.csv` | How many lines were simulated and left out |
+| `kpi_*.csv` | Phase 13. KPIs behind the dashboard and the final report, defined in [kpi_definitions.md](kpi_definitions.md). `kpi_checks.csv` compares them with raw sales and earlier results |
 | `inventory_*.csv` | First version, simple forecasts only. Simulation results by policy, setting and lead time |
 | `inventory_segments_*.csv` | The same, split by type of product |
 | `fresh_*.csv` | Promotion and stockout tables from `fresh.py`, companion data only. Effects are shares. Lost and sold units are in the publisher's scaled units |

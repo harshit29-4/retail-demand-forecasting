@@ -1,0 +1,19 @@
+check,kpi,expected,allowed_difference,passed
+Units: KPI table against raw daily sales,45852861.0,45852861.0,0.0,True
+Units this year: sum by state against all food,9562425.0,9562425.0,0.0,True
+Units this year: sum by store against all food,9562425.0,9562425.0,0.0,True
+Units this year: sum by department against all food,9562425.0,9562425.0,0.0,True
+Units this year: sum by store and department against all food,9562425.0,9562425.0,0.0,True
+Growth by source adds up to the change in units,713244.0,713244.0,0.0,True
+Price and quantity parts add up to the change in value,2542221.2000000007,2542221.200000029,0.01,True
+"Units sold in the forecast table against raw daily sales, weeks 242 to 277",6685643.0,6685643.0,0.0,True
+"Model error, one product in one store, against the final test",0.332160999202518,0.33216099920251874,1e-06,True
+"4-week average error, one product in one store, against the final test",0.3688090469618994,0.3688090469618994,1e-06,True
+"Model error, one department in one store, against the final test",0.05732906707788306,0.05732906707788311,1e-06,True
+"4-week average error, one department in one store, against the final test",0.07494386957814168,0.07494386957814168,1e-06,True
+"Model error, one store, against the final test",0.0450297887871627,0.04502978878716281,1e-06,True
+"4-week average error, one store, against the final test",0.06277888765446245,0.06277888765446245,1e-06,True
+"Model error, all food sales, against the final test",0.026031616508784668,0.02603161650878475,1e-06,True
+"4-week average error, all food sales, against the final test",0.05177906866676963,0.05177906866676963,1e-06,True
+"Simulated demand met, locked model, against Phase 12",0.9848678022970823,0.9848678022970823,1e-06,True
+"Simulated demand met, 4-week average, against Phase 12",0.9868645184266889,0.9868645184266889,1e-06,True

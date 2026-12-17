@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail demand dashboard</title>
+<meta name="claude:search" content="Dashboard of weekly food sales in 10 Walmart stores from the public M5 data. Four pages: overview, sales insights, forecast against actual sales, and simulated stock. Filters for state, store, department and sales speed. Readers see which store and department need attention and test what a higher service target costs.">
+<style>
+:root{color-scheme:light;--page:#f4f4f2;--card:#fff;--ink:#191919;--soft:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--model:#257de0;--wash:#e6f0fc;--average:#f47230;--last:#a3a3a3;--down:#ec4647;--flag:#b3261e;--flagbg:#fdecea}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#0e0e0e;--card:#191919;--ink:#efefef;--soft:#a6a6a6;--grid:#303030;--axis:#474747;--model:#338ced;--wash:#14283f;--average:#e76624;--last:#7d7d7d;--down:#eb6263;--flag:#ff9a92;--flagbg:#3b1c1a}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0e0e0e;--card:#191919;--ink:#efefef;--soft:#a6a6a6;--grid:#303030;--axis:#474747;--model:#338ced;--wash:#14283f;--average:#e76624;--last:#7d7d7d;--down:#eb6263;--flag:#ff9a92;--flagbg:#3b1c1a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:20px}
+.brand{margin:0;font-size:16px;font-weight:600}.brand span{color:var(--soft);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 0;border-bottom:1px solid var(--axis)}
+nav a{padding:10px 14px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--model)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:14px 0}
+label{font-size:13px;color:var(--soft);display:grid;gap:3px}
+select,button{font:inherit;font-size:16px;height:44px;padding:0 10px;color:var(--ink);background:var(--card);border:1px solid var(--axis);border-radius:6px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--model);outline-offset:2px}
+h1{font-size:clamp(25px,3.4vw,36px);line-height:1.12;margin:14px 0 8px;max-width:26em;text-wrap:balance}
+.lead{margin:0 0 18px;max-width:74ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--card);border:1px solid var(--grid);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.tile{box-shadow:0 0 0 1px var(--grid);padding:14px 16px}.tile p{margin:0}
+.tile .name{font-size:14px;color:var(--soft)}.tile .big{font-size:29px;font-weight:600;line-height:1.25}.tile .sub{font-size:13px;color:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
+figure{grid-column:span 12;margin:0;background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:16px 18px}
+@media(min-width:900px){.s6{grid-column:span 6}.s7{grid-column:span 7}.s5{grid-column:span 5}.s8{grid-column:span 8}.s4{grid-column:span 4}}
+figcaption h2{font-size:18px;line-height:1.3;margin:0 0 2px}figcaption p{margin:0 0 10px;font-size:14px;color:var(--soft);max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin:6px 0}.key i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.key i.box{height:11px;width:11px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px}svg text.v{fill:var(--ink)}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--soft);padding:6px 0}
+.scroll{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}th{color:var(--soft);font-weight:500;position:sticky;top:0;background:var(--card)}
+th.l,td.l{text-align:left}td.wrap{white-space:normal;min-width:15em}
+td.over{background:var(--flagbg);color:var(--flag);font-weight:600}
+tr[tabindex]{cursor:pointer}tr[tabindex]:hover td{background:var(--wash)}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0;max-width:80ch}
+#product{max-width:22em}
+.warn{background:var(--wash);padding:10px 14px;border-radius:6px;margin:0 0 16px;font-size:14px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0003;max-width:280px}
+#tip b{font-size:14px}#tip div{display:flex;gap:8px;align-items:center}#tip i{width:12px;height:3px;border-radius:2px;flex:none}#tip span{color:var(--soft)}
+footer{padding-block:8px 36px;font-size:14px;color:var(--soft)}footer p{max-width:90ch}code{overflow-wrap:anywhere}
+@media(max-width:600px){header,main,footer{padding-inline:14px}.filters label{flex:1 1 44%}.filters select{width:100%}figure{padding:14px 12px}th,td{padding:6px 7px}nav a{padding:10px 9px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="brand">Retail demand dashboard <span>Food in 10 Walmart stores, public M5 data, up to 20 May 2016</span></p>
+  <nav aria-label="Pages"><a href="#overview">Overview</a><a href="#sales">Sales insights</a><a href="#forecast">Forecast</a><a href="#stock">Stock</a></nav>
+  <div class="filters" role="group" aria-label="Filters">
+    <label>State<select id="state"></select></label>
+    <label>Store<select id="store"></select></label>
+    <label>Department<select id="dept"></select></label>
+    <label>Sales speed<select id="speed"><option value="">All speeds</option><option value="high">Fast sellers</option><option value="low">Slow sellers</option></select></label>
+    <label data-on="overview sales">Measure<select id="measure"><option value="units">Units</option><option value="value">Sales value</option></select></label>
+    <label data-on="stock">Service target<select id="target"><option value="0.8">80%</option><option value="0.85">85%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.98">98%</option><option value="0.99">99%</option></select></label>
+    <label data-on="stock">Weeks<select id="period"><option value="">All 32 scored weeks</option><option value="validation">Weeks 246 to 265</option><option value="test">Weeks 266 to 277</option></select></label>
+    <label data-on="stock">Margin (assumed)<select id="margin"></select></label>
+    <label data-on="stock">Holding cost a year (assumed)<select id="holding"></select></label>
+    <button id="reset" type="button">Reset</button>
+  </div>
+</header>
+<main>
+  <h1 id="title" aria-live="polite"></h1>
+  <p class="lead" id="lead"></p>
+  <p class="warn" id="warn" hidden></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="row" id="body"></div>
+</main>
+<footer>
+  <p><strong>Read this first.</strong> Sales are not demand: a product that was out of stock shows as zero. M5 has no stock, cost or delivery records, so everything about stock is <strong>simulated</strong>, with 2-week delivery, cases of 6 and assumed costs. Fast sellers sell 10 or more units a week in their store, judged over weeks 216 to 241.</p>
+  <p>Made by <code>src/demand_forecast/dashboard.py</code> from the summary tables in <code>outputs/metrics/</code>. Definitions: <code>docs/kpi_definitions.md</code>. Data: M5 Forecasting Accuracy (Walmart), used for non-commercial learning. The forecast model shown is the one kept after the final test. See the note on the Forecast page.</p>
+</footer>
+<div id="tip" hidden></div>
+<script>
+{
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), sum = a => a.reduce((x, y) => x + y, 0), NS = "http://www.w3.org/2000/svg";
+const MODEL = "Locked model", AVERAGE = "4-week average", LAST = D.week_start.length, F0 = D.first_forecast_week, T0 = D.first_test_week;
+const rows = t => { const k = Object.keys(t); return t[k[0]].map((_, i) => Object.fromEntries(k.map(c => [c, t[c][i]]))); };
+const STOCK = rows(D.stock), SOURCES = rows(D.sources), ATTENTION = rows(D.attention), RISK = rows(D.risk), SAVING = rows(D.saving);
+const STATES = {CA: "California", TX: "Texas", WI: "Wisconsin"};
+let pick = null;                                                           // product shown on the forecast page
+
+// Formats
+const MINUS = "−";
+const pct = (v, d = 1) => (v * 100).toFixed(d).replace("-", MINUS) + "%";
+const signed = (v, d = 1) => (v > 0 ? "+" : v < 0 ? MINUS : "") + Math.abs(v * 100).toFixed(d) + "%";
+const whole = v => Math.round(v).toLocaleString("en-US").replace("-", MINUS);
+const short = v => { const a = Math.abs(v); return (a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 1 : 2) + "M" : a >= 1e4 ? Math.round(v / 1e3) + "K" : whole(v)).replace("-", MINUS); };
+const dollars = v => (v < 0 ? MINUS : "") + "$" + short(Math.abs(v));
+const money = v => (v < 0 ? MINUS : "") + "$" + whole(Math.abs(v));
+const amount = v => $("measure").value === "value" ? dollars(v) : short(v);
+const date = (w, o) => new Date(D.week_start[w - 1] + "T00:00").toLocaleDateString("en-GB", o);
+const day = w => date(w, {day: "numeric", month: "short", year: "numeric"}), month = w => date(w, {month: "short", year: "numeric"});
+
+// Page building. Text always goes in as text, never as markup
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k in e) e[k] = v; else e.setAttribute(k, v);
+  e.append(...kids.filter(k => k != null));
+  return e;
+};
+const s = (tag, at = {}, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(at)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+const table = (head, body, left = 1) => h("div", {className: "scroll", tabIndex: 0}, h("table", {},
+  h("thead", {}, h("tr", {}, ...head.map((t, i) => h("th", {className: i < left ? "l" : "", scope: "col"}, t)))),
+  h("tbody", {}, ...body.map(r => h("tr", {}, ...r.map((c, i) => h("td", {className: i < left ? "l" : ""}, String(c))))))));
+const charts = [];
+const watcher = new ResizeObserver(es => es.forEach(e => { const c = charts.find(c => c.host === e.target); if (c && Math.abs(c.width - e.contentRect.width) > 1) c.draw(); }));
+
+function card(title, about, {size = "", key = [], draw, data, left, note, extra} = {}) {
+  const f = h("figure", {className: size}, h("figcaption", {}, h("h2", {}, title), about ? h("p", {}, about) : null));
+  if (extra) f.append(extra);
+  if (key.length) f.append(h("div", {className: "key"}, ...key.map(([name, color, box]) => {
+    const i = h("i", {className: box ? "box" : ""}); i.style.background = color; return h("span", {}, i, name); })));
+  if (draw) {
+    const host = h("div"), c = {host, width: 0};
+    c.draw = () => { c.width = host.clientWidth; if (c.width) host.replaceChildren(draw(c.width)); };
+    f.append(host); charts.push(c);
+  }
+  if (note) f.append(h("p", {className: "note"}, note));
+  if (data) f.append(h("details", {}, h("summary", {}, "Show the numbers"), table(...data, left)));
+  $("body").append(f);
+}
+const tile = (name, big, sub) => $("tiles").append(h("div", {className: "tile"}, h("p", {className: "name"}, name), h("p", {className: "big"}, big), h("p", {className: "sub"}, sub)));
+
+function tip(e, title, list) {
+  const t = $("tip");
+  t.replaceChildren(h("b", {}, title), ...list.map(([v, name, color]) => {
+    const i = h("i"); i.style.background = color || "transparent"; return h("div", {}, i, h("strong", {}, v), h("span", {}, name)); }));
+  t.hidden = false;
+  const r = e.target.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top;
+  t.style.left = Math.max(6, Math.min(x + 14, innerWidth - t.offsetWidth - 8)) + "px";
+  t.style.top = Math.max(6, Math.min(y + 14, innerHeight - t.offsetHeight - 8)) + "px";
+}
+const hide = () => { $("tip").hidden = true; };
+const hot = (e, title, list) => {
+  e.setAttribute("tabindex", 0); e.setAttribute("role", "img"); e.setAttribute("aria-label", title + ": " + list.map(l => l[0] + " " + l[1]).join(", "));
+  e.onpointermove = e.onfocus = v => tip(v, title, list); e.onpointerleave = e.onblur = hide;
+  return e;
+};
+function ticks(lo, hi, n = 4) {
+  const raw = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= raw * .999), out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toPrecision(10));
+  return out;
+}
+
+// Lines over time. series: {name, color, values, width}. band: {low, high}
+function lines(W, {weeks, series, band, fmt, split, dots = [], H = 280}) {
+  const L = 58, R = 12, T = 22, B = 26, all = [...series.flatMap(x => x.values), ...(band ? band.high : [])].filter(v => v != null), top = Math.max(...all, 1) * 1.06;
+  const x = i => L + (W - L - R) * i / Math.max(weeks.length - 1, 1), y = v => H - B - (H - B - T) * v / top;
+  const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "group", "aria-label": series.map(a => a.name).join(", ") + " by week"});
+  for (const v of ticks(0, top)) g.append(s("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)"}), s("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, fmt(v)));
+  const step = Math.ceil(weeks.length / Math.max(2, Math.floor((W - L) / 105)));
+  weeks.forEach((w, i) => { if (i % step === 0 && x(i) < W - 66) g.append(s("text", {x: x(i), y: H - 6}, weeks.length < 80 ? day(w) : month(w))); });
+  const path = v => { let d = "", on = false; v.forEach((a, i) => { if (a == null) { on = false; return; } d += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(a).toFixed(1); on = true; }); return d; };
+  if (band) {
+    const at = band.low.map((v, i) => i).filter(i => band.low[i] != null);
+    if (at.length) g.append(s("path", {d: "M" + at.map(i => `${x(i)} ${y(band.high[i])}`).join("L") + "L" + at.reverse().map(i => `${x(i)} ${y(band.low[i])}`).join("L") + "Z", fill: "var(--model)", opacity: .16}));
+  }
+  if (split) {
+    const i = weeks.indexOf(split) - .5, right = x(i) > W - 120;
+    g.append(s("line", {x1: x(i), x2: x(i), y1: T - 6, y2: H - B, stroke: "var(--soft)", "stroke-width": 1.5, "stroke-dasharray": "6 4"}),
+      s("text", {x: x(i) + (right ? -6 : 6), y: T - 8, "text-anchor": right ? "end" : "start"}, "Final test starts"));
+  }
+  for (const a of series) g.append(s("path", {d: path(a.values), fill: "none", stroke: a.color, "stroke-width": a.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+  for (const d of dots) g.append(s("path", {d: `M${x(d.i)} ${y(d.v) - 6}l6 11h-12z`, fill: d.color, stroke: "var(--card)", "stroke-width": 1.5}));
+  const cross = s("line", {y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden"});
+  const hit = s("rect", {x: L, y: 0, width: W - L - R, height: H - B, fill: "transparent", tabindex: 0, role: "img", "aria-label": "Use the left and right arrow keys to read each week"});
+  let at = weeks.length - 1;
+  const show = e => {
+    cross.setAttribute("x1", x(at)); cross.setAttribute("x2", x(at)); cross.setAttribute("visibility", "visible");
+    tip(e, "Week of " + day(weeks[at]), [...series.filter(a => a.values[at] != null).map(a => [fmt(a.values[at]), a.name, a.color]),
+      ...(band && band.low[at] != null ? [[fmt(band.low[at]) + " to " + fmt(band.high[at]), "likely range", "var(--model)"]] : []), ...dots.filter(d => d.i === at).map(d => [d.text, d.name, d.color])]);
+  };
+  const clamp = v => Math.max(0, Math.min(weeks.length - 1, v));
+  hit.onpointermove = e => { const b = g.getBoundingClientRect(); at = clamp(Math.round((e.clientX - b.left - L) / (W - L - R) * (weeks.length - 1))); show(e); };
+  hit.onkeydown = e => { const k = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (k) { e.preventDefault(); at = clamp(at + k); show({target: cross}); } };
+  hit.onpointerleave = hit.onblur = () => { hide(); cross.setAttribute("visibility", "hidden"); };
+  g.append(cross, hit);
+  return g;
+}
+
+// Horizontal bars. rows: {name, v, low, high, dim, lines}
+function bars(W, {rows, fmt, left = 150, room = 62}) {
+  left = Math.min(left, W * .46);
+  const H = rows.length * 30 + 6, lo = Math.min(0, ...rows.map(r => r.low ?? r.v)), hi = Math.max(0, ...rows.map(r => r.high ?? r.v));
+  const L = left + (lo < 0 ? room : 4), span = (hi - lo) || 1, x = v => L + (W - L - room) * (v - lo) / span, g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "group"});
+  rows.forEach((r, i) => {
+    const y = i * 30 + 6, a = x(Math.min(0, r.v)), w = Math.abs(x(r.v) - x(0)), up = r.v >= 0, k = Math.min(4, w), G = s("g", {opacity: r.dim ? .35 : 1});
+    const label = s("text", {x: left - 8, y: y + 14, "text-anchor": "end", class: "v"}, r.name);
+    G.append(label, s("path", {fill: up ? "var(--model)" : "var(--down)", d: up ? `M${a} ${y}h${w - k}q${k} 0 ${k} ${k}v${18 - 2 * k}q0 ${k} ${-k} ${k}h${k - w}z` : `M${a + w} ${y}h${k - w}q${-k} 0 ${-k} ${k}v${18 - 2 * k}q0 ${k} ${k} ${k}h${w - k}z`}));
+    if (r.low != null) G.append(s("line", {x1: x(r.low), x2: x(r.high), y1: y + 9, y2: y + 9, stroke: "var(--ink)", "stroke-width": 1.5}));
+    const e = up ? Math.max(x(r.v), x(r.high ?? r.v)) + 6 : Math.min(x(r.v), x(r.low ?? r.v)) - 6;
+    G.append(s("text", {x: e, y: y + 14, class: "v", "text-anchor": up ? "start" : "end"}, fmt(r.v)), hot(s("rect", {x: 0, y: y - 6, width: W, height: 30, fill: "transparent"}), r.name, r.lines));
+    g.append(G);
+  });
+  g.append(s("line", {x1: x(0), x2: x(0), y1: 0, y2: H, stroke: "var(--axis)"}));
+  return g;
+}
+
+// Model against the 4-week average, one row per group
+function pairs(W, rows) {
+  const left = Math.min(96, W * .3), H = rows.length * 30 + 30, hi = Math.max(...rows.flatMap(r => [r.model, r.average]), .01) * 1.12, x = v => left + (W - left - 46) * v / hi;
+  const g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "group"});
+  for (const t of ticks(0, hi)) g.append(s("line", {x1: x(t), x2: x(t), y1: 0, y2: H - 24, stroke: "var(--grid)"}), s("text", {x: x(t), y: H - 6, "text-anchor": "middle"}, pct(t, 0)));
+  rows.forEach((r, i) => {
+    const y = i * 30 + 15, a = r.model <= r.average;
+    g.append(s("text", {x: left - 10, y: y + 4, "text-anchor": "end", class: "v"}, r.name), s("line", {x1: x(r.model), x2: x(r.average), y1: y, y2: y, stroke: "var(--last)", "stroke-width": 2}),
+      s("rect", {x: x(r.average) - 6, y: y - 6, width: 12, height: 12, fill: "var(--average)", stroke: "var(--card)", "stroke-width": 2}),
+      s("circle", {cx: x(r.model), cy: y, r: 6.5, fill: "var(--model)", stroke: "var(--card)", "stroke-width": 2}),
+      s("text", {x: x(r.model) + (a ? -11 : 11), y: y + 4, class: "v", "text-anchor": a ? "end" : "start"}, pct(r.model)),
+      hot(s("rect", {x: 0, y: y - 15, width: W, height: 30, fill: "transparent"}), r.name, [[pct(r.model), MODEL, "var(--model)"], [pct(r.average), AVERAGE, "var(--average)"], [signed(r.bias), "model bias"]]));
+  });
+  return g;
+}
+
+// Demand met against stock
+function curve(W, series, target) {
+  const H = 330, L = 50, R = 18, T = 14, B = 42, pts = series.flatMap(a => a.points), hi = Math.max(...pts.map(p => p.stock)) * 1.05, lo = Math.floor(Math.min(...pts.map(p => p.met)) * 50) / 50;
+  const x = v => L + (W - L - R) * v / hi, y = v => H - B - (H - B - T) * (v - lo) / (1 - lo), g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "group"});
+  for (const t of ticks(lo, 1)) g.append(s("line", {x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: "var(--grid)"}), s("text", {x: L - 8, y: y(t) + 4, "text-anchor": "end"}, pct(t, 0)));
+  for (const t of ticks(0, hi, W < 480 ? 3 : 5)) g.append(s("text", {x: x(t), y: H - 24, "text-anchor": "middle"}, dollars(t)));
+  g.append(s("text", {x: L + (W - L - R) / 2, y: H - 4, "text-anchor": "middle"}, "Average stock at cost (assumed)"));
+  for (const a of series) {
+    const ours = a.name === MODEL;
+    g.append(s("path", {d: "M" + a.points.map(p => `${x(p.stock)} ${y(p.met)}`).join("L"), fill: "none", stroke: a.color, "stroke-width": 2}));
+    for (const p of a.points) {
+      const on = p.target === target;
+      g.append(s("circle", {cx: x(p.stock), cy: y(p.met), r: on ? 8 : 4.5, fill: a.color, stroke: "var(--card)", "stroke-width": 2}));
+      if (on) g.append(s("text", {x: x(p.stock) + (ours ? -12 : 12), y: y(p.met) + (ours ? -8 : 20), class: "v", "text-anchor": ours ? "end" : "start"}, pct(p.met)));
+      g.append(hot(s("circle", {cx: x(p.stock), cy: y(p.met), r: 13, fill: "transparent"}), `${a.name}, ${pct(p.target, 0)} target`, [[pct(p.met), "demand met", a.color], [dollars(p.stock), "average stock at cost"]]));
+    }
+  }
+  return g;
+}
+
+// Margin earned and holding cost of each step up in the target
+function steps(W, list) {
+  const H = 330, L = 56, B = 42, T = 20, hi = Math.max(...list.flatMap(r => [r.margin, r.holding]), 1) * 1.08, y = v => H - B - (H - B - T) * Math.max(v, 0) / hi;
+  const w = (W - L - 8) / list.length, b = Math.min(24, w * .28), g = s("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "group"});
+  for (const t of ticks(0, hi)) g.append(s("line", {x1: L, x2: W, y1: y(t), y2: y(t), stroke: "var(--grid)"}), s("text", {x: L - 8, y: y(t) + 4, "text-anchor": "end"}, dollars(t)));
+  list.forEach((r, i) => {
+    const c = L + w * (i + .5);
+    for (const [v, at, color] of [[r.margin, c - b - 1, "var(--model)"], [r.holding, c + 1, "var(--average)"]]) {
+      const t = H - B - y(v), k = Math.min(4, t);
+      g.append(s("path", {d: `M${at} ${H - B}v${k - t}q0 ${-k} ${k} ${-k}h${b - 2 * k}q${k} 0 ${k} ${k}v${t - k}z`, fill: color}));
+    }
+    g.append(s("text", {x: c, y: H - 24, "text-anchor": "middle"}, `to ${pct(r.to, 0)}`), s("text", {x: c, y: H - 6, "text-anchor": "middle", class: "v"}, r.margin > r.holding ? "pays" : w > 90 ? "does not pay" : "no"),
+      hot(s("rect", {x: c - w / 2, y: 0, width: w, height: H, fill: "transparent"}), `${pct(r.from, 0)} to ${pct(r.to, 0)} target`,
+        [[dollars(r.margin), "extra margin a year", "var(--model)"], [dollars(r.holding), "extra holding cost a year", "var(--average)"], [dollars(r.margin - r.holding), "left over"]]));
+  });
+  return g;
+}
+
+// The chosen slice
+const now = () => ({state: $("state").value, store: $("store").value, dept: $("dept").value, speed: $("speed").value});
+const fits = (c, f) => (!f.state || c[0] === f.state) && (!f.store || c[1] === f.store) && (!f.dept || c[2] === f.dept) && (!f.speed || c[3] === f.speed);
+const chosen = f => D.cells.map((c, i) => i).filter(i => fits(D.cells[i], f));
+const total = (t, ids, from, to, base = 1) => { let a = 0; for (const i of ids) for (let w = from - base; w <= to - base; w++) a += t[i][w]; return a; };
+const perWeek = (t, ids) => t[0].map((_, w) => sum(ids.map(i => t[i][w])));
+const scope = f => [f.speed ? (f.speed === "high" ? "fast sellers" : "slow sellers") : "", f.dept, f.store || STATES[f.state]].filter(Boolean);
+const named = f => { const p = scope(f).join(", "); return p ? p[0].toUpperCase() + p.slice(1) : "All food"; };
+const year = (key, ids) => { const t = D.sales[key], a = total(t, ids, LAST - 51, LAST), b = total(t, ids, LAST - 103, LAST - 52); return {now: a, before: b, growth: b ? a / b - 1 : 0}; };
+const groups = (ids, k) => [...new Set(ids.map(i => D.cells[i][k]))].map(v => [v, ids.filter(i => D.cells[i][k] === v)]);
+const join = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+
+// Error on the final test weeks. level: "line", "dept" or "store"
+function errors(ids, level) {
+  const F = D.forecast, out = {sold: 0, model: 0, average: 0, forecast: 0};
+  const parts = level === "line" ? [ids] : level === "store" ? groups(ids, 1).map(g => g[1]) : groups(ids, 1).flatMap(g => groups(g[1], 2).map(x => x[1]));
+  for (const p of parts) for (let w = T0 - F0; w <= LAST - F0; w++) {
+    const q = k => sum(p.map(i => F[k][i][w])), sold = q("sold"), m = q("model");
+    out.sold += sold; out.forecast += m;
+    out.model += level === "line" ? q("model_miss") : Math.abs(m - sold);
+    out.average += level === "line" ? q("average_miss") : Math.abs(q("average") - sold);
+  }
+  return {model: out.model / out.sold, average: out.average / out.sold, bias: out.forecast / out.sold - 1};
+}
+function stock(ids, rule, target, period = $("period").value, m = +$("margin").value) {
+  const on = new Set(ids), r = STOCK.filter(r => r.rule === rule && r.service_target === target && on.has(r.cell) && (!period || r.period === period)), q = k => sum(r.map(x => x[k]));
+  const weeks = sum([...new Set(r.map(x => x.period))].map(p => r.find(x => x.period === p).weeks)), wanted = q("units_wanted"), lost = q("units_short");
+  return {target, met: 1 - lost / wanted, weeks: q("stock_weeks") / wanted, stock: q("stock_value") / weeks * (1 - m), lostMargin: q("lost_value") / weeks * 52 * m};
+}
+const TARGETS = [...new Set(STOCK.map(r => r.service_target))].sort();
+// How much less stock the model needs for the demand the average meets at this target
+function saving(ids, target, period) {
+  const a = stock(ids, AVERAGE, target, period), c = TARGETS.map(t => stock(ids, MODEL, t, period)).sort((p, q) => p.met - q.met);
+  for (let i = 1; i < c.length; i++) if (a.met >= c[i - 1].met && a.met <= c[i].met)
+    return 1 - (c[i - 1].stock + (c[i].stock - c[i - 1].stock) * (a.met - c[i - 1].met) / ((c[i].met - c[i - 1].met) || 1)) / a.stock;
+  return null;
+}
+const LIMITS = [["sales_falling", r => signed(r.units_growth), "Units on last year"], ["error_high", r => pct(r.forecast_error), "Forecast error"],
+  ["bias_high", r => signed(r.bias), "Forecast bias"], ["often_short", r => pct(r.demand_met), "Demand met (simulated)"]];
+const judged = f => ATTENTION.filter(r => fits([r.store_id.slice(0, 2), r.store_id, r.dept_id], {...f, speed: ""}));
+const risky = f => RISK.filter(r => fits([r.store_id.slice(0, 2), r.store_id, r.dept_id, r.speed], f));
+
+const PAGES = {
+overview(f, ids) {
+  const k = $("measure").value, u = year("units", ids), v = year("value", ids), m = k === "units" ? u : v, gain = m.now - m.before;
+  const parts = groups(ids, 1).map(([n, g]) => ({n, ...year(k, g)})).sort((a, b) => (b.now - b.before) - (a.now - a.before)), share = (parts[0].now - parts[0].before) / gain;
+  $("title").textContent = `${named(f)}: ${k === "units" ? "units" : "sales value"} ${m.growth >= 0 ? "up" : "down"} ${pct(Math.abs(m.growth))} in a year` +
+    (parts.length > 2 && gain > 0 && share > .3 ? `, and ${parts[0].n} alone brought ${share >= .995 ? "all" : pct(share, 0)} of the gain` : "");
+  const list = judged(f), flagged = list.filter(r => r.flags), by = {};
+  flagged.forEach(r => (by[r.store_id] ||= []).push(r));
+  const every = f.dept ? [] : Object.entries(by).filter(([, r]) => r.length === 3).sort((a, b) => sum(b[1].map(r => r.flags)) - sum(a[1].map(r => r.flags))).map(a => a[0]);
+  $("lead").textContent = (every.length ? `Look at ${join(every)} first: every department there is past at least one limit. ` : list.length === 1 && flagged.length ?
+    `This department is past ${flagged[0].flags} of the 4 limits below. ` : flagged.length ? `${flagged.length} of the ${list.length} store departments in this view ${flagged.length > 1 ? "are" : "is"} past a limit, led by ${flagged[0].store_id} ${flagged[0].dept_id}. ` : "No department in this view is past a limit. ") +
+    "A year here is the last 52 full weeks, 23 May 2015 to 20 May 2016.";
+  const empty = (a, b) => total(D.sales.lines_without_sales, ids, a, b) / total(D.sales.lines_on_sale, ids, a, b), e = errors(ids, "dept"), st = stock(ids, MODEL, .95, "", D.costs.margin.base);
+  tile("Sales value", dollars(v.now), signed(v.growth) + " on last year");
+  tile("Units sold", short(u.now), signed(u.growth) + " on last year");
+  tile("Product-weeks with no sales", pct(empty(LAST - 51, LAST)), pct(empty(LAST - 103, LAST - 52)) + " last year");
+  tile("Forecast error", pct(e.model), "one department, one store, one week. 4-week average: " + pct(e.average));
+  tile("Demand met", pct(st.met), "simulated, at a 95% service target");
+  tile("Stock held", st.weeks.toFixed(1) + " weeks", "of sales, simulated");
+  const weeks = Array.from({length: 52}, (_, i) => LAST - 51 + i), a = perWeek(D.sales[k], ids), one = a.slice(LAST - 52), two = a.slice(LAST - 104, LAST - 52);
+  card(k === "units" ? "Units sold each week" : "Sales value each week", "Last 52 weeks against the same weeks a year earlier.", {size: "s7", key: [["This year", "var(--model)"], ["Last year", "var(--last)"]],
+    draw: W => lines(W, {weeks, fmt: amount, H: 320, series: [{name: "last year", color: "var(--last)", values: two}, {name: "this year", color: "var(--model)", values: one, width: 2.5}]}),
+    data: [["Week of", "This year", "Last year"], weeks.map((w, i) => [day(w), whole(one[i]), whole(two[i])])]});
+  card("Who brought the change", `Change in ${k === "units" ? "units" : "sales value"} on last year, by store.`, {size: "s5",
+    draw: W => bars(W, {left: 56, fmt: amount, rows: parts.map(p => ({name: p.n, v: p.now - p.before, lines: [[amount(p.now - p.before), "change"], [signed(p.growth), "growth"], [amount(p.now), "this year"]]}))}),
+    data: [["Store", "This year", "Last year", "Change", "Growth"], parts.map(p => [p.n, whole(p.now), whole(p.before), whole(p.now - p.before), signed(p.growth)])]});
+  const body = h("tbody", {}, ...list.map(r => h("tr", {}, h("td", {className: "l"}, r.store_id), h("td", {className: "l"}, r.dept_id), h("td", {}, dollars(r.value)),
+    ...LIMITS.map(([c, show]) => h("td", {className: r[c] ? "over" : ""}, (r[c] ? "▲ " : "") + show(r))), h("td", {}, String(r.flags)))));
+  card("Which store and department need attention?", "▲ marks a value past its limit. Departments past the most limits come first, then those that lose the most margin to empty shelves in the simulation.", {
+    extra: h("div", {className: "scroll", tabIndex: 0}, h("table", {}, h("thead", {}, h("tr", {}, h("th", {className: "l"}, "Store"), h("th", {className: "l"}, "Department"), h("th", {}, "Sales a year"), ...LIMITS.map(l => h("th", {}, l[2])), h("th", {}, "Limits passed"))), body)),
+    note: `Limits: units down more than 5%, forecast error above 10%, bias beyond 5% either way, and demand met more than half a point under the ${pct(ATTENTION[0].demand_met_all_food)} of all food. Error and bias come from the 12 final test weeks. This table does not change with sales speed.`});
+},
+
+sales(f, ids) {
+  const k = $("measure").value, what = k === "units" ? "Units" : "Sales value", long = perWeek(D.sales[k], ids), on = new Set(ids), src = {};
+  SOURCES.filter(r => on.has(r.cell)).forEach(r => { const t = src[r.source] ||= {now: 0, before: 0}; t.now += r.units; t.before += r.units_last_year; });
+  const u = year("units", ids), v = year("value", ids), gain = u.now - u.before, list = Object.entries(src).sort().map(([n, t]) => ({name: n.slice(3), v: t.now - t.before, ...t})), steady = list.find(r => r.name.startsWith("Sold"));
+  $("title").textContent = gain <= 0 ? `${named(f)}: units fell ${pct(Math.abs(u.growth))} in a year` : steady && steady.v / gain >= .5 ? `${named(f)}: steady sellers brought ${steady.v >= gain ? "all" : "most"} of the growth` :
+    `${named(f)}: most of the growth came from new products and products with long gaps, not from steady sellers`;
+  $("lead").textContent = "The first charts follow the filters. The calendar and price effects below were measured on weeks 1 to 241 over all stores and departments. They are patterns, not proof of cause.";
+  tile("Units", signed(u.growth), "on last year");
+  tile("Sales value", signed(v.growth), "on last year");
+  tile("Average value of a unit", signed(v.now / u.now / (v.before / u.before) - 1), "from prices and a different mix of products");
+  tile("Weeks with a price change", pct(total(D.sales.price_changes, ids, LAST - 51, LAST) / total(D.sales.lines_on_sale, ids, LAST - 51, LAST)), "of product-weeks this year");
+  tile("Products on sale", whole(total(D.sales.lines_on_sale, ids, LAST, LAST)), "product-store lines in the last week");
+  card("The whole story: 277 weeks", `${what} a week since January 2011.`, {draw: W => lines(W, {weeks: long.map((_, i) => i + 1), fmt: amount, series: [{name: what.toLowerCase(), color: "var(--model)", values: long, width: 1.8}]}),
+    data: [["Week of", what], long.map((x, i) => [day(i + 1), whole(x)])]});
+  card("Where the change in units came from", "Every product in every store sits in one group. A long gap is 13 or more weeks without a sale, in either year.", {size: "s7",
+    draw: W => bars(W, {left: 205, fmt: short, rows: list.map(r => ({name: r.name, v: r.v, lines: [[whole(r.v), "change in units"], [whole(r.now), "this year"], [whole(r.before), "last year"]]}))}),
+    data: [["Group", "This year", "Last year", "Change"], list.map(r => [r.name, whole(r.now), whole(r.before), whole(r.v)])]});
+  const dp = groups(ids, 2).map(([n, g]) => ({n, ...year(k, g)})).sort((a, b) => b.now - a.now), all = sum(dp.map(d => d.now));
+  card("Share of sales by department", `Share of ${what.toLowerCase()} this year.`, {size: "s5",
+    draw: W => bars(W, {left: 80, fmt: x => pct(x, 0), rows: dp.map(d => ({name: d.n, v: d.now / all, lines: [[pct(d.now / all), "share"], [signed(d.growth), "on last year"], [amount(d.now), "this year"]]}))}),
+    data: [["Department", "Share", "Growth"], dp.map(d => [d.n, pct(d.now / all), signed(d.growth)])]});
+  const st = f.state || f.store.slice(0, 2), range = r => [[signed(r.effect ?? r.adjusted), "effect"], [signed(r.low) + " to " + signed(r.high), "likely range"]], snap = rows(D.snap), price = rows(D.prices), events = rows(D.events);
+  card("Food assistance (SNAP) days lift sales most in Wisconsin", "Extra food sales on days when SNAP benefits are paid, with the likely range.", {size: "s6",
+    draw: W => bars(W, {left: 90, fmt: x => signed(x, 0), rows: snap.map(r => ({name: STATES[r.state], v: r.effect, low: r.low, high: r.high, dim: st && st !== r.state, lines: range(r)}))}),
+    data: [["State", "Effect", "Low", "High"], snap.map(r => [STATES[r.state], signed(r.effect), signed(r.low), signed(r.high)])]});
+  card("Small price cuts go with more sales, deep ones hardly do", "Units after a price change, against stores that kept their price. Deep cuts are mostly short markdowns.", {size: "s6",
+    draw: W => bars(W, {left: 150, fmt: x => signed(x, 0), rows: price.map(r => ({name: r.size, v: r.effect, low: r.low, high: r.high, lines: [...range(r), [whole(r.changes), "price changes"]]}))}),
+    data: [["Price change", "Changes", "Effect", "Low", "High"], price.map(r => [r.size, whole(r.changes), signed(r.effect), signed(r.low), signed(r.high)])]});
+  const clear = events.filter(r => r.low > 0 || r.high < 0).sort((a, b) => b.adjusted - a.adjusted);
+  card("Christmas week is the clearest dip", "Food sales against a normal week, after removing SNAP days and time of month. Shown: events whose likely range leaves out zero.", {
+    draw: W => bars(W, {left: 210, fmt: x => signed(x, 0), rows: clear.map(r => ({name: `${r.event}, ${r.when === "week before" ? "week before" : "same week"}`, v: r.adjusted, low: r.low, high: r.high, lines: [...range(r), [r.years, "years of data"]]}))}),
+    note: `Each event has only 4 or 5 years behind it, and ${events.length} were tested, so treat the small ones as hints.`, left: 2,
+    data: [["Event", "When", "Years", "Effect", "Low", "High"], events.map(r => [r.event, r.when, r.years, signed(r.adjusted), signed(r.low), signed(r.high)])]});
+},
+
+forecast(f, ids) {
+  const line = errors(ids, "line"), dept = errors(ids, "dept"), store = errors(ids, "store"), better = 1 - line.model / line.average, note = x => `4-week average: ${pct(x.average)}`;
+  $("title").textContent = better > 0 ? `${named(f)}: the forecast misses ${pct(better, 0)} less than a simple 4-week average` : `${named(f)}: the simple 4-week average was better here`;
+  $("lead").textContent = "Error is the total miss as a share of units sold. Errors partly cancel out when products are added up, so always name the level. Scores cover the 12 final test weeks, 27 February to 20 May 2016, used once.";
+  tile("One product in one store", pct(line.model), note(line));
+  tile("One department in one store", pct(dept.model), note(dept));
+  tile("One store", pct(store.model), note(store));
+  tile("Bias", signed(line.bias), line.bias < 0 ? "forecasts run low" : "forecasts run high");
+  const inside = total(D.forecast.inside_range, ids, T0, LAST, F0) / total(D.forecast.forecasts, ids, T0, LAST, F0);
+  tile("Results inside the likely range", pct(inside), "goal: 75% to 85%, so " + (inside > .85 ? "the range is too wide" : inside < .75 ? "the range is too narrow" : "met"));
+  const sold = perWeek(D.forecast.sold, ids), m = perWeek(D.forecast.model, ids), a = perWeek(D.forecast.average, ids), weeks = sold.map((_, i) => F0 + i);
+  card("Sold against forecast, added up", "Each forecast was made 1 to 4 weeks ahead. Weeks before the dashed line were used to choose the model, so they flatter it a little.", {note: `Over all food, the version picked before the final test scored ${pct(D.matched.dept)} for departments and ${pct(D.matched.store)} for stores. Its extra step (matching totals) did not help and was dropped after the test, so the model shown here was picked afterwards.`, key: [["Sold", "var(--ink)"], [MODEL, "var(--model)"], [AVERAGE, "var(--average)"]],
+    draw: W => lines(W, {weeks, fmt: short, split: T0, H: 310, series: [{name: AVERAGE, color: "var(--average)", values: a, width: 1.6}, {name: "sold", color: "var(--ink)", values: sold}, {name: MODEL, color: "var(--model)", values: m}]}),
+    data: [["Week of", "Sold", MODEL, AVERAGE], weeks.map((w, i) => [day(w), whole(sold[i]), whole(m[i]), whole(a[i])])]});
+  const K = [[MODEL, "var(--model)", 1], [AVERAGE, "var(--average)", 1]], by = (k, names) => groups(ids, k).map(([g, i]) => ({name: names ? names[g] : g, ...errors(i, "line")})).sort((p, q) => p.model - q.model);
+  const show = (t, r) => card(t, "One product in one store in one week. Lower is better.", {size: "s6", key: K, draw: W => pairs(W, r), data: [["Group", MODEL, AVERAGE, "Model bias"], r.map(x => [x.name, pct(x.model), pct(x.average), signed(x.bias)])]});
+  show("Error by store", by(1));
+  show("Error by department and speed", [...by(2), ...by(3, {high: "Fast sellers", low: "Slow sellers"})]);
+  const list = risky(f);
+  if (list.length) {
+    if (!list.some(r => r.place === pick)) pick = list[0].place;
+    const r = list.find(r => r.place === pick), w = D.watch[pick], sel = h("select", {id: "product"}, ...list.map(x => h("option", {value: x.place, selected: x.place === pick}, `${x.item_id} in ${x.store_id}`)));
+    sel.onchange = () => { pick = +sel.value; draw(); $("product").focus(); };
+    const dots = w.week.flatMap((x, i) => [w.price_moved[i] ? {i, v: 0, color: "var(--soft)", name: "price changed", text: "Yes"} : null, w.short[i] > 0 ? {i, v: w.sold[i], color: "var(--down)", name: "short in the simulation", text: whole(w.short[i]) + " units"} : null]).filter(Boolean);
+    card(`${r.item_id} in ${r.store_id}, week by week`, "One of the 50 products that lose the most margin in the stock simulation. The band is meant to hold 8 of 10 results.", {extra: h("label", {}, "Product", sel),
+      key: [["Sold", "var(--ink)"], ["Forecast and likely range", "var(--model)"], ["Short in the simulation", "var(--down)", 1], ["Price changed", "var(--soft)", 1]],
+      draw: W => lines(W, {weeks: w.week, fmt: whole, split: T0, dots, band: {low: w.low, high: w.high}, series: [{name: "sold", color: "var(--ink)", values: w.sold}, {name: "forecast", color: "var(--model)", values: w.model}]}),
+      data: [["Week of", "Sold", "Forecast", "Low", "High", "Simulated stock", "Units short"], w.week.map((x, i) => [day(x), ...["sold", "model", "low", "high", "stock", "short"].map(c => w[c][i] == null ? "" : whole(w[c][i]))])],
+      note: `Suggested action: ${r.suggested_action}.`});
+  }
+  const why = rows(D.reasons);
+  card("Unusual weeks cause more than their share of the misses", "All stores. Share of all missed units, by what happened that week. The labels use hindsight.", {
+    draw: W => bars(W, {left: 270, fmt: x => pct(x, 0), rows: why.map(r => ({name: r.segment.slice(3), v: r.share_of_error, lines: [[pct(r.share_of_error), "of missed units"], [pct(r.share_of_forecasts), "of forecasts"]]}))}),
+    data: [["What happened", "Share of forecasts", "Share of missed units"], why.map(r => [r.segment.slice(3), pct(r.share_of_forecasts), pct(r.share_of_error)])]});
+},
+
+stock(f, ids) {
+  const t = +$("target").value, a = stock(ids, MODEL, t), b = stock(ids, AVERAGE, t), less = saving(ids, t), hold = +$("holding").value, full = !scope(f).length, at = p => SAVING.find(r => r.period === p && r.speed === "all");
+  $("title").textContent = less == null ? `${named(f)}: no fair comparison at this target` : less > 0 ? `${named(f)}: ordering from the forecast needs ${pct(less, 0)} less stock for the same service` :
+    `${named(f)}: the forecast needs ${pct(-less, 0)} more stock than the simple average here`;
+  const told = r => `${pct(r.stock_saving)} (likely ${pct(r.low)} to ${pct(r.high)})`;
+  $("lead").textContent = "Simulated. Both rules order once a week and are compared at the same share of demand met. " + (full ? `At a 95% target the saving was ${told(at("validation"))} in weeks 246 to 265 and ${told(at("test"))} in weeks 266 to 277. ` :
+    "Small selections swing a lot, so treat this one as a hint. ") + "The way safety stock is sized was changed after the first results were seen, so no weeks here are a fully clean check.";
+  tile("Demand met", pct(a.met), `at a ${pct(t, 0)} service target`);
+  tile("Stock held", a.weeks.toFixed(1) + " weeks", "of sales");
+  tile("Money in stock", dollars(a.stock), "at assumed cost. 4-week average at this target: " + dollars(b.stock));
+  tile("Margin lost to empty shelves", dollars(a.lostMargin), "a year, assumed margin");
+  tile("Cost of holding stock", dollars(a.stock * hold), "a year, assumed rate");
+  const C = [[AVERAGE, "var(--average)"], [MODEL, "var(--model)"]].map(([name, color]) => ({name, color, points: TARGETS.filter(x => x >= .7).map(x => stock(ids, name, x))}));
+  card("What better service costs in stock", "Each dot is a service target from 70% to 99%. Higher and further left is better. The large dots show the chosen target.", {size: "s6", key: [[MODEL, "var(--model)"], [AVERAGE, "var(--average)"]], draw: W => curve(W, C, t), left: 1,
+    data: [["Rule", "Target", "Demand met", "Stock at cost", "Weeks of stock"], C.flatMap(c => c.points.map(p => [c.name, pct(p.target, 0), pct(p.met), money(p.stock), p.weeks.toFixed(2)]))]});
+  const L = [.85, .9, .95, .98, .99], S = L.slice(1).map((x, i) => { const p = stock(ids, MODEL, L[i]), q = stock(ids, MODEL, x); return {from: L[i], to: x, margin: p.lostMargin - q.lostMargin, holding: (q.stock - p.stock) * hold}; });
+  let best = null;
+  for (const r of S) { if (r.margin <= r.holding) break; best = r.to; }
+  card(best ? `At these costs, every step up to ${pct(best, 0)} pays` : "At these costs, going above 85% does not pay", "What each step up in the service target earns and costs in a year. Change the margin and holding cost above to test your own view.", {size: "s6", key: [["Extra margin", "var(--model)", 1], ["Extra holding cost", "var(--average)", 1]],
+    draw: W => steps(W, S), note: "Spoilage is not included, which matters for fresh food. Over all food, a 90% target paid in every case we tested, for fast and slow sellers alike.",
+    data: [["Step", "Extra margin", "Extra holding cost", "Left over"], S.map(r => [`${pct(r.from, 0)} to ${pct(r.to, 0)}`, money(r.margin), money(r.holding), money(r.margin - r.holding)])]});
+  const G = groups(ids, 1).map(([n, g]) => ({n, ...stock(g, MODEL, t)})).sort((x, y) => x.met - y.met);
+  card("Demand not met, by store", `Locked model at the ${pct(t, 0)} target.`, {size: "s4", draw: W => bars(W, {left: 56, fmt: x => pct(x), rows: G.map(g => ({name: g.n, v: 1 - g.met, lines: [[pct(1 - g.met), "not met"], [g.weeks.toFixed(1), "weeks of stock"], [dollars(g.lostMargin), "margin lost a year"]]}))}),
+    data: [["Store", "Demand met", "Weeks of stock", "Margin lost a year"], G.map(g => [g.n, pct(g.met), g.weeks.toFixed(2), money(g.lostMargin)])]});
+  const list = risky(f), body = h("tbody", {}, ...list.map(r => {
+    const go = () => { pick = r.place; location.hash = "forecast"; };
+    return h("tr", {tabIndex: 0, onclick: go, onkeydown: e => { if (e.key === "Enter") go(); }}, h("td", {className: "l"}, r.item_id), h("td", {className: "l"}, r.store_id), h("td", {}, whole(r.units_short)), h("td", {}, whole(r.short_weeks)), h("td", {}, money(r.margin_lost)), h("td", {className: "l wrap"}, r.suggested_action));
+  }));
+  card("Products at risk", list.length ? "The 50 products that lose the most margin at a 95% target over all 32 scored weeks, with a 30% margin. The list follows the state, store, department and speed filters only. Select a row to see its forecast." : "None of the 50 products at risk is in this selection.", {size: "s8",
+    extra: list.length ? h("div", {className: "scroll"}, h("table", {}, h("thead", {}, h("tr", {}, ...["Product", "Store", "Units short", "Weeks short", "Margin lost", "Suggested action"].map((x, i) => h("th", {className: i < 2 || i > 4 ? "l" : ""}, x)))), body)) : null});
+}};
+
+function draw() {
+  const page = Object.hasOwn(PAGES, location.hash.slice(1)) ? location.hash.slice(1) : "overview", f = now(), ids = chosen(f);
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("[data-on]").forEach(e => { e.hidden = !e.dataset.on.split(" ").includes(page); });
+  hide(); watcher.disconnect(); charts.length = 0; $("tiles").replaceChildren(); $("body").replaceChildren();
+  $("warn").hidden = !(f.speed && (page === "overview" || page === "sales"));
+  $("warn").textContent = "Careful with growth here. Products were called fast or slow from their sales in weeks 216 to 241, which overlap both years. Part of any growth by speed comes from how the groups were picked.";
+  PAGES[page](f, ids);
+  charts.forEach(c => { c.draw(); watcher.observe(c.host); });
+}
+const fill = (id, all, list) => { const e = $(id), old = e.value; e.replaceChildren(h("option", {value: ""}, all), ...list.map(([v, t]) => h("option", {value: v}, t))); e.value = list.some(l => l[0] === old) ? old : ""; };
+const stores = () => fill("store", "All stores", [...new Set(D.cells.filter(c => !$("state").value || c[0] === $("state").value).map(c => c[1]))].map(x => [x, x]));
+fill("state", "All states", Object.entries(STATES)); stores(); fill("dept", "All departments", [...new Set(D.cells.map(c => c[2]))].map(x => [x, x]));
+for (const k of ["margin", "holding"]) { $(k).append(...D.costs[k].test.map(v => h("option", {value: v, defaultSelected: v === D.costs[k].base}, pct(v, 0)))); $(k).value = D.costs[k].base; }
+const pickers = document.querySelectorAll(".filters select");
+pickers.forEach(e => { e.onchange = () => { if (e.id === "state") stores(); draw(); }; });
+$("reset").onclick = () => { pickers.forEach(e => { e.selectedIndex = Math.max([...e.options].findIndex(o => o.defaultSelected), 0); }); stores(); draw(); };
+addEventListener("hashchange", () => { draw(); scrollTo(0, 0); });
+draw();
+window.DASH = {errors, stock, saving, year, chosen};                       // for checking the page against the SQL tables
+}
+</script>
+</body>
+</html>

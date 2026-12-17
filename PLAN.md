@@ -22,10 +22,10 @@ The project answers four questions:
 | SQL data model and checks | Phases 3 to 5, `sql/`, `reports/data_quality_report.md` | Done |
 | Exploratory analysis with findings | Phase 6, three notebooks, two reports, 15 findings | Done |
 | Measuring forecast error for the business | Phases 9 to 11, `sql/04_error_analysis.sql`, `reports/error_analysis.md` | Done. Final test run on 17 December (`reports/final_test.md`, `notebooks/03_error_analysis.ipynb`) |
-| SQL analysis and KPIs | Phase 13, `sql/05_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
+| SQL analysis and KPIs | Phase 13, `sql/05_kpis.sql`, `docs/kpi_definitions.md` | Done on 17 December. 18 of 18 checks pass |
 | Stock decisions and scenarios | Phase 12, `sql/08_stock_kpis.sql`, `notebooks/04_inventory_scenarios.ipynb` | Done on 17 December, simulated (`reports/stock_simulation.md`) |
-| Dashboard | Phase 13 | To do. Was optional, now required |
-| Executive summary and story | Phase 13 | To do |
+| Dashboard | Phase 13, `dashboard/index.html` | Done on 17 December. Opens with a double-click |
+| Executive summary and story | Phase 13, `reports/executive_summary.md`, `reports/final_report.md` | Done on 17 December |
 
 No more model work is planned after Phase 11.
 
