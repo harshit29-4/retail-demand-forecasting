@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (114 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (119 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -209,11 +209,11 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Error Analysis
 
-- [ ] **Compare errors by horizon:** Weeks 1, 2, 3 and 4
-- [ ] **Compare errors by product:** WAPE and volume together
-- [ ] **Compare errors by store:** 10 stores and 3 states
-- [ ] **Analyze underforecasting:** Units short, by segment
-- [ ] **Analyze overforecasting:** Units in excess, by segment
+- [x] **Compare errors by horizon:** Weeks 1, 2, 3 and 4
+- [x] **Compare errors by product:** WAPE and volume together
+- [x] **Compare errors by store:** 10 stores and 3 states
+- [x] **Analyze underforecasting:** Units short, by segment
+- [x] **Analyze overforecasting:** Units in excess, by segment
 - [ ] **Inspect extreme misses:** Review the 20 largest by hand
 
 ### Business Metrics

@@ -1,0 +1,46 @@
+level,speed,version,wape,forecasts
+All food sales,all,average,0.019582127276561896,3
+All food sales,all,locked,0.021232622703404178,3
+All food sales,all,matched,0.020887342611620105,3
+All food sales,high,average,0.014128302683254707,3
+All food sales,high,locked,0.015824231131258443,3
+All food sales,high,matched,0.015181929996932133,3
+All food sales,low,average,0.030995330156761387,3
+All food sales,low,locked,0.0325507480322264,3
+All food sales,low,matched,0.03282704301316576,3
+One department in one store,all,average,0.03979821279408272,90
+One department in one store,all,locked,0.04407169861343466,90
+One department in one store,all,matched,0.04500548311594684,90
+One department in one store,high,average,0.045985241577594,90
+One department in one store,high,locked,0.04879026869063466,90
+One department in one store,high,matched,0.04947242231056256,90
+One department in one store,low,average,0.04501384774795943,90
+One department in one store,low,locked,0.04550525509273439,90
+One department in one store,low,matched,0.04711624702832261,90
+One product in one store,all,average,0.2791238838266334,43110
+One product in one store,all,locked,0.23640580969384653,43110
+One product in one store,all,matched,0.23704650045233644,43110
+One product in one store,high,average,0.2555150814584664,12849
+One product in one store,high,locked,0.21571143147157412,12849
+One product in one store,high,matched,0.21627662768300987,12849
+One product in one store,low,average,0.3285299559465709,30261
+One product in one store,low,locked,0.27971287487159735,30261
+One product in one store,low,matched,0.28051155284935675,30261
+"One product, all stores",all,average,0.15278476640278726,4311
+"One product, all stores",all,locked,0.12859187865843177,4311
+"One product, all stores",all,matched,0.12879589220747525,4311
+"One product, all stores",high,average,0.15900061907575488,2643
+"One product, all stores",high,locked,0.13419679543803306,2643
+"One product, all stores",high,matched,0.13438189826658592,2643
+"One product, all stores",low,average,0.17518909847758232,3912
+"One product, all stores",low,locked,0.14787890632287526,3912
+"One product, all stores",low,matched,0.14810447844885818,3912
+One store,all,average,0.030095787063100225,30
+One store,all,locked,0.03588028329457906,30
+One store,all,matched,0.037124741655217376,30
+One store,high,average,0.033208597851702826,30
+One store,high,locked,0.03936140681687113,30
+One store,high,matched,0.04019915516629377,30
+One store,low,average,0.03660633234338306,30
+One store,low,locked,0.03798065461202275,30
+One store,low,matched,0.03888610229007563,30

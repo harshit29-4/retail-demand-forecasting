@@ -21,7 +21,7 @@ The project answers four questions:
 |---|---|---|
 | SQL data model and checks | Phases 3 to 5, `sql/`, `reports/data_quality_report.md` | Done |
 | Exploratory analysis with findings | Phase 6, three notebooks, two reports, 15 findings | Done |
-| Measuring forecast error for the business | Phases 9 to 11, `sql/04_error_analysis.sql`, `reports/error_analysis.md` | Done on validation weeks. Final test to do |
+| Measuring forecast error for the business | Phases 9 to 11, `sql/04_error_analysis.sql`, `reports/error_analysis.md` | Done. Final test run on 17 December (`reports/final_test.md`). The notebook is to do |
 | SQL analysis and KPIs | Phase 13, `sql/05_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
 | Stock decisions and scenarios | Phase 12 | First version |
 | Dashboard | Phase 13 | To do. Was optional, now required |
@@ -238,7 +238,8 @@ Work from simple to complex, and stop adding complexity when validation stops im
 - Check interval coverage.
 - Translate errors into units short and units in excess, and then into cost under the stated assumptions.
 - Report scores with and without weeks that look like stockouts.
-- **Output:** `notebooks/03_error_analysis.ipynb`, `outputs/metrics/final_test.csv`
+- **State on 17 December:** the final test was run once, and the error analysis was rerun on it. Still to do: the hand review of the 20 largest misses, errors as cost, and the notebook.
+- **Output:** `notebooks/03_error_analysis.ipynb`, `outputs/metrics/final_test_*.csv`, `reports/final_test.md`
 - **Done when:** we can say where the forecast should and should not be trusted.
 
 ### Phase 12: Inventory decisions
