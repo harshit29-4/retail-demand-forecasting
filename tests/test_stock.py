@@ -50,9 +50,10 @@ def test_empty_shelves_do_not_shrink_the_safety_stock():
     d = made_up(lines=2000)
     gappy = d.sales.copy()
     gappy[:600, 232:238] = 0                                         # 30% of lines look out of stock for 6 weeks
-    clean = stock.error_targets(d, stock.MODEL, 2, [0.1])[600:, 5]
-    tested = stock.error_targets(stock.Data(d.keys, gappy, d.price, d.forecasts, d.first, d.last, d.split), stock.MODEL, 2, [0.1])[600:, 5]
-    assert abs(tested.mean() / clean.mean() - 1) < 0.1
+    e = d.__class__(d.keys, gappy, d.price, d.forecasts, d.first, d.last, d.split)
+    for method in (stock.error_targets, stock.grouped_targets):
+        clean, tested = (method(x, stock.MODEL, 2, [0.1])[600:, 5] for x in (d, e))
+        assert abs(tested.mean() / clean.mean() - 1) < 0.1
 
 
 def test_scenario_demand():

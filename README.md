@@ -2,7 +2,7 @@
 
 Weekly product demand forecasts for 10 Walmart stores, and a simulation of how better forecasts change stockouts and inventory cost.
 
-**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The forecasting model is chosen and frozen. The one-time final test is done. On 12 unseen weeks, the model had 33.2% error for one product in one store in one week, against 36.9% for the best simple forecast. For a department in a store the error was 5.7%. An add-on called matching totals was chosen before the test, scored 6.0%, and was dropped afterwards. Next are the stock simulation, the KPIs and the dashboard.
+**Status:** plan version 2 is ready. The environment is set up, and both datasets are downloaded and checked. The one-store version runs from raw data to a stock simulation, using simple forecasts. The sales patterns analysis (all 10 stores) and the promotion and stockout study are done. The forecasting model is chosen and frozen. The one-time final test is done. On 12 unseen weeks, the model had 33.2% error for one product in one store in one week, against 36.9% for the best simple forecast. For a department in a store the error was 5.7%. An add-on called matching totals was chosen before the test, scored 6.0%, and was dropped afterwards. In a stock simulation, ordering from the model needed about 10% to 12% less stock than ordering from the 4-week average, for the same share of demand met. Next are the KPIs, the dashboard and the final report.
 
 ## Start here
 
@@ -15,6 +15,7 @@ Weekly product demand forecasts for 10 Walmart stores, and a simulation of how b
 - [reports/model_final_version.md](reports/model_final_version.md): the final model, the methods it beat, and its likely range
 - [reports/forecast_error.md](reports/forecast_error.md): how large the error is at each planning level, and what lowered it
 - [reports/final_test.md](reports/final_test.md): **the final test**, what the misses cost, and where to trust the forecast
+- [reports/stock_simulation.md](reports/stock_simulation.md): **how much to order**, and what better service costs (simulated)
 - [reports/error_analysis.md](reports/error_analysis.md): which products, stores and weeks the forecast misses, and why
 - [docs/problem_statement.md](docs/problem_statement.md) and [docs/data_dictionary.md](docs/data_dictionary.md)
 - [docs/research_findings.md](docs/research_findings.md): research, trial results and sources

@@ -23,7 +23,7 @@ The project answers four questions:
 | Exploratory analysis with findings | Phase 6, three notebooks, two reports, 15 findings | Done |
 | Measuring forecast error for the business | Phases 9 to 11, `sql/04_error_analysis.sql`, `reports/error_analysis.md` | Done. Final test run on 17 December (`reports/final_test.md`, `notebooks/03_error_analysis.ipynb`) |
 | SQL analysis and KPIs | Phase 13, `sql/05_kpis.sql`, `docs/kpi_definitions.md` | To do. Added on 16 December |
-| Stock decisions and scenarios | Phase 12 | First version |
+| Stock decisions and scenarios | Phase 12, `sql/08_stock_kpis.sql`, `notebooks/04_inventory_scenarios.ipynb` | Done on 17 December, simulated (`reports/stock_simulation.md`) |
 | Dashboard | Phase 13 | To do. Was optional, now required |
 | Executive summary and story | Phase 13 | To do |
 
@@ -243,6 +243,8 @@ Work from simple to complex, and stop adding complexity when validation stops im
 - **Done when:** we can say where the forecast should and should not be trusted.
 
 ### Phase 12: Inventory decisions
+
+**Done on 17 December 2026.** Results are in [reports/stock_simulation.md](reports/stock_simulation.md). One difference from the steps below: safety stock uses a factor read from past errors and not a z-score. The rules are in [docs/stock_simulation_rules.md](docs/stock_simulation_rules.md).
 
 - Simulate a weekly review. Each store orders up to a target level: expected demand over the lead time plus one review week, plus safety stock.
 - Set safety stock as the service-level z-score times the standard deviation of the **total** forecast error over that whole period, for each product and store. Do not scale up a one-week error. In the trial, that shortcut kept 93.7% of weeks free of stockouts, against 96.3% for the total-error method, with a target of 95%.

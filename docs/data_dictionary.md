@@ -52,7 +52,15 @@ These are possible stockouts. M5 cannot confirm them.
 | File | Contents |
 |---|---|
 | `baselines_*.csv` | Scores for each method, overall and by segment. WAPE and bias are shares, so 0.42 means 42% |
-| `inventory_*.csv` | Simulation results by policy, setting and lead time |
+| `stock_curves.csv` | Phase 12, simulated. Every ordering rule and setting, by period and speed. `demand_met` is units sold as a share of units wanted. `target_was_enough` is how often the target covered the weeks it was meant for |
+| `stock_saving_range.csv`, `stock_same_service.csv` | Stock the model saves at the same demand met, with a range from resampling products, and the same for every scenario |
+| `stock_cost_of_service.csv` | Cost and gain of each step up in the service target, for each cost assumption. `pays` says whether the step earns more than it costs |
+| `stock_slow_rules.csv` | Simple rules for slow sellers against the model. `rule_saves` below 0 means the rule needs more stock |
+| `stock_scenarios.csv` | Delivery time, case size, demand and offer scenarios, with low, base and high costs |
+| `stock_stores.csv`, `stock_weekly.csv` | Results by store and department, and by week. For the dashboard |
+| `stock_risk_lines.csv`, `stock_concentration.csv` | The 50 lines that lose the most margin, with a suggested action, and how few lines hold the shortages |
+| `stock_lines_used.csv` | How many lines were simulated and left out |
+| `inventory_*.csv` | First version, simple forecasts only. Simulation results by policy, setting and lead time |
 | `inventory_segments_*.csv` | The same, split by type of product |
 | `fresh_*.csv` | Promotion and stockout tables from `fresh.py`, companion data only. Effects are shares. Lost and sold units are in the publisher's scaled units |
 | `experiments.csv` | One row per model version tried. `stage` is `screen` (2 stores, 2 windows) or `full` (all stores, 6 windows). Settings and package versions are in `details` and `versions` |
@@ -115,3 +123,7 @@ A **gap** is a run of zero weeks that looks like missing stock: 2 or more weeks 
 | `size` | Forecast size group |
 
 `config/frozen_model.json` holds the frozen version: features, seeds, settings, package versions, correction and range tables.
+
+## Simulated stock (`outputs/forecasts/sim_inventory.parquet`)
+
+One row per run, line and week, for the main runs. `line` is the row number in `stock_keys.parquet`, counted from 0, which holds the product and store. `run` is the run number in `stock_runs.parquet`. `demand` is units wanted, `lost` is units short, `on_hand` is stock at the end of the week and `ordered` is units ordered that week, which arrive after the delivery time. Not in Git, and not real stock.

@@ -24,10 +24,12 @@ from .train import FORECASTS
 SQL = ROOT / "sql" / "08_stock_kpis.sql"
 SAVED = {n: FORECASTS / f"{n}.parquet" for n in ("stock_lines", "stock_runs", "stock_keys", "sim_inventory")}
 MODEL, AVERAGE, FIXED = "Locked model", "4-week average", "Fixed weeks of cover"
+GROUPED = ", grouped safety stock"                 # the first version, see "Added after seeing results" in the rules
 UNITS, BUSIEST, FLOOR = "Set number of units", "Busiest 3 weeks", "Locked model, at least 1 case"
 LEVELS = [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98, 0.99]
 COVERS, SHELF, LOOKBACKS = [2, 3, 4, 5, 6, 7, 8], [3, 6, 9, 12, 18, 24, 36], [13, 26, 52]
-HISTORY = 26                                        # order weeks of past errors behind each safety stock
+HISTORY = 52                                        # most order weeks of past errors behind each safety stock. The model only has them from WARMUP
+GROUPED_HISTORY = 26
 WARM_WEEKS = 4                                      # simulated but not scored
 PROMO_EVERY = 8
 GROUPS = 4 * (len(SIZE_EDGES) + 1)
@@ -95,7 +97,30 @@ def group_of(forecast: np.ndarray, recent: np.ndarray) -> np.ndarray:
 
 
 def error_targets(d: Data, source: str, lead: int, levels: list[float]) -> np.ndarray:
-    """Stock target for each line, order week and service level: the level that covered that share of similar past cases.
+    """Stock target for each line, order week and service level: forecast + spread x factor.
+
+    Spread is the standard deviation of the line's own past errors, each over the whole period (delivery time plus 1 week).
+    The factor is read from all lines' past errors, in units of their spread, so it needs no bell curve and adds back a low
+    forecast. Only outcomes known in the order week are used. Periods that look like an empty shelf do not set the factor.
+    """
+    period = lead + 1
+    expected = lambda t: d.forecasts[source][:, t - WARMUP, :period].sum(1) if source == MODEL else period * d.sales[:, t - 4:t].mean(1)
+    start = WARMUP if source == MODEL else d.first - period - HISTORY + 1
+    error = {t: d.sales[:, t:t + period].sum(1) - expected(t) for t in range(start, d.last - period)}
+    out = np.empty((len(d.sales), len(d.order_weeks), len(levels)))
+    for i, t in enumerate(d.order_weeks):
+        past = range(max(start, t - period - HISTORY + 1), t - period + 1)
+        e = np.column_stack([error[s] for s in past])
+        spread = np.maximum(np.nanstd(e, axis=1, ddof=1), 0.5)
+        gaps = gaps_known_at(d.sales, t, t - past[0])
+        empty = np.column_stack([gaps[:, s - past[0]:s - past[0] + period].any(1) for s in past])
+        factor = np.nanquantile(np.where(empty, np.nan, e / spread[:, None]), levels)
+        out[:, i] = np.ceil(np.maximum(expected(t)[:, None] + spread[:, None] * factor, 0) - 1e-9)
+    return out
+
+
+def grouped_targets(d: Data, source: str, lead: int, levels: list[float]) -> np.ndarray:
+    """The first version, kept for comparison: the level that covered that share of past cases among lines of similar size and unsteadiness.
 
     A case is demand over the whole period (delivery time plus 1 week) divided by its forecast.
     """
@@ -104,7 +129,7 @@ def error_targets(d: Data, source: str, lead: int, levels: list[float]) -> np.nd
     group = {t: group_of(expected[t] / period, d.sales[:, t - 26:t]) for t in range(WARMUP, d.last)}
     out = np.empty((len(d.sales), len(d.order_weeks), len(levels)))
     for i, t in enumerate(d.order_weeks):
-        past = range(max(WARMUP, t - period - HISTORY + 1), t - period + 1)       # every outcome is known by week t
+        past = range(max(WARMUP, t - period - GROUPED_HISTORY + 1), t - period + 1)       # every outcome is known by week t
         empty = gaps_known_at(d.sales, t, t - past[0])
         ratios, groups = [], []
         for s in past:
@@ -200,7 +225,8 @@ class Simulation:
 
     def target(self, source: str, level: float, lead: int) -> np.ndarray:
         if (source, lead) not in self.targets:
-            self.targets[source, lead] = error_targets(self.d, source, lead, LEVELS)
+            grouped = source.endswith(GROUPED)
+            self.targets[source, lead] = (grouped_targets if grouped else error_targets)(self.d, source.removesuffix(GROUPED), lead, LEVELS)
         return self.targets[source, lead][:, :, LEVELS.index(level)]
 
     def run(self, scenario: str, rule: str, setting: str, target: np.ndarray, level: float | None = None, lead: int | None = None,
@@ -243,9 +269,9 @@ def run_all(d: Data, cfg: dict) -> Simulation:
     # Service against stock for every rule
     for w in COVERS:
         s.run("Base", FIXED, f"{w} weeks", fixed_cover(d, w), detail=w == 5)
-    for source in (AVERAGE, MODEL):
+    for source in (AVERAGE, MODEL, AVERAGE + GROUPED, MODEL + GROUPED):
         for q in LEVELS:
-            s.run("Base", source, f"{q:.0%}", s.target(source, q, base), q, detail=q in tested)
+            s.run("Base", source, f"{q:.0%}", s.target(source, q, base), q, detail=q in tested and not source.endswith(GROUPED))
     for u in SHELF:
         s.run("Base", UNITS, f"{u} units", np.full((len(d.sales), len(d.order_weeks)), float(u)))
     for n in LOOKBACKS:

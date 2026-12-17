@@ -75,4 +75,10 @@ Changing the model, or changing a rule above after seeing results. Anything adde
 
 ## Added after seeing results
 
-Nothing yet.
+17 December 2026, after the first run and before any report was written.
+
+- **The first run made the model look far better than it is.** It needed 53% (validation) and 66% (test) less stock than the 4-week average. That came from the safety stock method, not from the forecast. Grouping products by forecast size mixes dead products with ones that had just paused, so the average got huge safety stocks for products with a forecast near zero.
+- **Safety stock now comes from each product's own past errors**, as PLAN.md asked from the start. Target = forecast + spread of the product's own total error over the period x a factor. The factor is read from the past errors of all products, so it still needs no bell curve, still leaves out periods that look like empty shelves, and still adds back the low forecast. It uses up to 52 order weeks. The model only has errors from week 229 on, so the 4-week average has the longer history.
+- It needs less stock than the grouped version at the same demand met, for both forecasts, on the validation weeks. The grouped version stays in the results table under its own name.
+- **The shared starting stock** is now the 4-week average's 95% target under this method. Before, it came from the grouped version and was far too high for slow sellers.
+- The test weeks had been seen when this was decided. The choice rests on the validation weeks and on PLAN.md, but weeks 266 to 277 are not a clean check of it.

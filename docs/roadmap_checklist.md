@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (121 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (141 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -10,10 +10,10 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 ### Business Problem
 
 - [x] **Forecast weekly product demand:** Weekly units per product and store, 1 to 4 weeks ahead
-- [ ] **Minimize stockouts and overstock:** Measured in the Phase 12 simulation *(simulated or assumed)*
-- [ ] **Support replenishment planning:** Turn forecasts into order quantities
-- [ ] **Identify high-risk products:** Rank by forecast error, volatility and simulated stockouts
-- [ ] **Quantify inventory carrying costs:** Average simulated stock multiplied by an assumed holding rate *(simulated or assumed)*
+- [x] **Minimize stockouts and overstock:** Measured in the Phase 12 simulation *(simulated or assumed)*
+- [x] **Support replenishment planning:** Turn forecasts into order quantities
+- [x] **Identify high-risk products:** Rank by forecast error, volatility and simulated stockouts
+- [x] **Quantify inventory carrying costs:** Average simulated stock multiplied by an assumed holding rate *(simulated or assumed)*
 - [x] **Define forecast decision users:** Planner, category manager, operations lead
 
 ### Project Boundaries
@@ -32,7 +32,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Point-of-sale transactions:** M5 daily unit sales. These are daily totals, not receipts *(adapted)*
 - [x] **Product catalog records:** Product, department and category IDs from the sales file
 - [ ] **Store attributes:** Store and state, plus size derived from sales *(adapted)*
-- [ ] **Inventory snapshots:** Not in M5. Simulated in Phase 12 *(simulated or assumed)*
+- [x] **Inventory snapshots:** Not in M5. Simulated in Phase 12 *(simulated or assumed)*
 - [x] **Promotion calendars:** Not in M5. Taken from the companion dataset *(adapted)*
 - [x] **Holiday calendars:** Event names and types in the M5 calendar
 
@@ -53,7 +53,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Stores:** dim_store
 - [x] **Dates:** dim_date and dim_week
 - [x] **Transactions:** fact_sales_daily
-- [ ] **Inventory positions:** sim_inventory *(simulated or assumed)*
+- [x] **Inventory positions:** sim_inventory *(simulated or assumed)*
 - [ ] **Promotions:** companion_daily, plus fact_price_change for M5 *(adapted)*
 
 ### Data Relationships
@@ -218,32 +218,32 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 
 ### Business Metrics
 
-- [ ] **Estimate stockout exposure:** Simulated lost units and percentage of demand unmet *(simulated or assumed)*
-- [ ] **Estimate excess inventory:** Simulated units above need *(simulated or assumed)*
-- [ ] **Calculate service-level impact:** Simulated fill rate *(simulated or assumed)*
-- [ ] **Quantify inventory cost:** Assumed holding and shortage costs *(simulated or assumed)*
-- [ ] **Compare planning scenarios:** Fixed rule, baseline, model
-- [ ] **State metric assumptions:** assumptions.md, repeated in the report
+- [x] **Estimate stockout exposure:** Simulated lost units and percentage of demand unmet *(simulated or assumed)*
+- [x] **Estimate excess inventory:** Simulated units above need *(simulated or assumed)*
+- [x] **Calculate service-level impact:** Simulated fill rate *(simulated or assumed)*
+- [x] **Quantify inventory cost:** Assumed holding and shortage costs *(simulated or assumed)*
+- [x] **Compare planning scenarios:** Fixed rule, baseline, model
+- [x] **State metric assumptions:** assumptions.md, repeated in the report
 
 ## Phase 12: Inventory Decisions
 
 ### Replenishment Logic
 
 - [x] **Define lead-time assumptions:** 2 weeks, tested at 1 and 3 *(simulated or assumed)*
-- [x] **Set safety-stock policies:** z-score times the spread of total forecast error over lead time plus review week
-- [ ] **Calculate reorder points:** Expected need over lead time plus safety stock
+- [x] **Set safety-stock policies:** Each line's own spread of total forecast error over lead time plus review week, times a factor from past errors
+- [x] **Calculate reorder points:** Expected need over lead time plus safety stock
 - [x] **Model order constraints:** Weekly ordering and case packs *(simulated or assumed)*
 - [x] **Account for minimum quantities:** Minimum order per product *(simulated or assumed)*
-- [ ] **Compare forecast-based policies:** Same weeks and same starting stock
+- [x] **Compare forecast-based policies:** Same weeks and same starting stock
 
 ### Scenario Analysis
 
-- [ ] **Simulate demand shocks:** Demand up and down 20% *(simulated or assumed)*
-- [ ] **Test promotion changes:** Apply the uplift range measured in the companion data *(simulated or assumed)*
-- [ ] **Vary lead times:** 1, 2 and 3 weeks *(simulated or assumed)*
-- [ ] **Adjust service-level targets:** 90%, 95% and 98%
-- [ ] **Compare policy outcomes:** Service level against inventory cost
-- [ ] **Report uncertainty ranges:** Low, middle and high for each result
+- [x] **Simulate demand shocks:** Demand up and down 20% *(simulated or assumed)*
+- [x] **Test promotion changes:** Apply the uplift range measured in the companion data *(simulated or assumed)*
+- [x] **Vary lead times:** 1, 2 and 3 weeks *(simulated or assumed)*
+- [x] **Adjust service-level targets:** 90%, 95% and 98%
+- [x] **Compare policy outcomes:** Service level against inventory cost
+- [x] **Report uncertainty ranges:** Low, middle and high for each result
 
 ## Phase 13: Communication
 

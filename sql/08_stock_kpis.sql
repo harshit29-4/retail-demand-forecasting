@@ -130,7 +130,9 @@ WITH per_line AS (
     WHERE r.scenario = 'Base' AND r.service_target = 0.95 AND r.rule = 'Locked model' GROUP BY ALL
 )
 SELECT ROW_NUMBER() OVER (ORDER BY margin_lost DESC, item_id, store_id) AS place, *, 1 - units_short / NULLIF(units_wanted, 0) AS demand_met,
-       margin_lost / SUM(margin_lost) OVER () AS share_of_margin_lost
+       margin_lost / SUM(margin_lost) OVER () AS share_of_margin_lost,
+       CASE WHEN short_weeks >= 4 THEN 'Short in 4 or more weeks: raise its target'
+            ELSE 'Short in 1 to 3 weeks: review by hand, likely a one-off jump' END AS suggested_action
 FROM per_line QUALIFY place <= 50 ORDER BY place;
 
 -- name: concentration

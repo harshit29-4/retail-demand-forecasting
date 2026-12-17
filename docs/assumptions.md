@@ -28,6 +28,9 @@ Values marked *placeholder* are not from the data. They are reasonable starting 
 | Minimum order | 1 case | 1 to 2 cases | placeholder |
 | Unmet demand | Lost, not back-ordered | fixed | placeholder |
 | Spoilage | Not modeled | none | Overstock cost of fresh food is understated |
+| Starting stock | The 4-week average's 95% target, the same for every rule | fixed | Weeks 242 to 245 are a warm-up and are not scored |
+| Lift from an offer | None in the base case | The range measured in the companion data | Scenario only, from fresh food in China |
+| Hidden demand | None in the base case | Sales put back in weeks that look like empty shelves | A guess, because M5 has no stock records |
 
 Lead time plus the review week must not exceed the 4-week forecast horizon, so the longest lead time tested is 3 weeks.
 
@@ -38,3 +41,4 @@ Lead time plus the review week must not exceed the 4-week forecast horizon, so t
 | 2026-12-16 | First version | Planning |
 | 2026-12-16 | Added the lost sales assumptions for the companion data | Phase 6b |
 | 2026-12-16 | Removed the price-based promotion rule, added the companion data | Trial showed M5 has almost no short price cuts |
+| 2026-12-17 | Added starting stock, offer lift and hidden demand | Phase 12 |
