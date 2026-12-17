@@ -35,3 +35,11 @@ Locked model, locked model with matching totals, and the 4-week average, on the 
 ## Already known about these weeks
 
 Some early data checks (totals, lowest-sales days and price limits) covered all 277 weeks. No forecast or simulation has been scored on weeks 266 to 277.
+
+## Added after the test
+
+17 December 2026, after the scores were seen. Nothing above was changed.
+
+- **Matching totals did not help**, by the rule above. Department error went from 5.73% to 5.97% and store error from 4.50% to 4.72%.
+- **Harshit decided to drop it and use the locked model alone** for department and store numbers too. This choice was made after seeing the test, so any mention of the locked model's 5.7% and 4.5% must say so. The version chosen in advance scored 6.0% and 4.7%.
+- The code stays in `matching.py`, so that the test can be repeated. Nothing else uses it.

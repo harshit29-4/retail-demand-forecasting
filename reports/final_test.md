@@ -8,6 +8,7 @@
 
 - **The locked model passed.** It beat the 4-week average for products, departments and stores, and for fast and slow sellers.
 - **Matching totals did not help.** It made department and store error slightly worse, in all 3 windows. The small gain in validation did not repeat.
+- **From now on we use the locked model alone.** Harshit decided this on 17 December, **after seeing the test**. The version chosen before the test was matching totals, so its results stay in every table here.
 
 | Target | Result | Met? |
 | --- | --- | --- |
@@ -62,7 +63,7 @@
 - It was better in 10 of 30 departments and 1 of 10 stores.
 - In validation it went from 7.04% to 6.80% for departments. Here it went from 5.73% to 5.97%.
 - Both differences are small and rest on a few windows. The fair reading is that there is no reliable gain, not that the method is harmful.
-- It was chosen before the test, so 6.0% and 4.7% are the official department and store results. Going back to the locked model alone would be a choice made after seeing the test, and must be described that way.
+- It was chosen before the test, so 6.0% and 4.7% are the department and store results of the version chosen in advance. The locked model's 5.7% and 4.5% belong to a version picked afterwards, so always say so when quoting them. The difference is small, and product results are not affected.
 
 ## Insights
 
@@ -112,12 +113,66 @@
 
 **6. Falling products are still forecast badly**, at 56.6% error and -17.4% bias, against 28.7% for stable ones. Together they sold more than forecast. *So:* don't cut orders for them on the forecast alone.
 
+**7. Most of the largest misses were products stopping or returning.** We looked at the 20 largest by hand. In 10 the product came back after weeks at or near zero, in 4 it stopped selling for 2 weeks, and in 6 sales jumped while it was on sale. In 12 of the 20, the same thing happened in every store, or in every Wisconsin store, in the same weeks. That points to a decision or supply problem above store level, though M5 does not record the reason. *So:* ask buyers for a weekly list of products being paused and brought back, and overrule the forecast for those. Sales history alone gave little or no warning of them.
+
+![Four of the largest misses](figures/final_test_largest_misses.png)
+
+| Product | Store | Week | Forecast | Sold | What happened | Where |
+| --- | --- | --- | --- | --- | --- | --- |
+| FOODS_2_360 | WI_2 | 267 | 13 | 596 | Came back after weeks at or near zero | Every store |
+| FOODS_3_120 | CA_3 | 267 | 519 | 1 | Stopped selling for 2 weeks | Every store |
+| FOODS_3_120 | CA_3 | 266 | 383 | 0 | Stopped selling for 2 weeks | Every store |
+| FOODS_3_382 | CA_3 | 268 | 10 | 382 | Sudden jump while on sale |  |
+| FOODS_3_382 | CA_3 | 267 | 12 | 352 | Sudden jump while on sale |  |
+| FOODS_2_360 | WI_2 | 268 | 16 | 351 | Came back after weeks at or near zero | Every store |
+| FOODS_3_444 | WI_2 | 277 | 2 | 332 | Came back after weeks at or near zero | Every store |
+| FOODS_3_362 | CA_3 | 267 | 32 | 359 | Came back after weeks at or near zero | Every store |
+| FOODS_3_444 | WI_2 | 276 | 1 | 327 | Came back after weeks at or near zero | Every store |
+| FOODS_3_498 | WI_2 | 276 | 124 | 446 | Sudden jump while on sale |  |
+| FOODS_2_360 | WI_2 | 272 | 368 | 690 | Sudden jump while on sale |  |
+| FOODS_1_004 | WI_2 | 275 | 3 | 312 | Came back after weeks at or near zero | Every store |
+| FOODS_3_007 | WI_2 | 272 | 60 | 354 | Came back after weeks at or near zero | This store only |
+| FOODS_3_120 | CA_1 | 267 | 285 | 0 | Stopped selling for 2 weeks | Every store |
+| FOODS_3_811 | WI_2 | 272 | 145 | 423 | Sudden jump while on sale |  |
+| FOODS_2_360 | WI_2 | 269 | 21 | 297 | Came back after weeks at or near zero | Every store |
+| FOODS_3_233 | CA_3 | 267 | 18 | 284 | Came back after weeks at or near zero | Every store |
+| FOODS_3_007 | WI_2 | 271 | 41 | 294 | Came back after weeks at or near zero | This store only |
+| FOODS_3_282 | CA_3 | 268 | 251 | 503 | Sudden jump while on sale |  |
+| FOODS_3_587 | WI_3 | 267 | 252 | 0 | Stopped selling for 2 weeks | All 3 Wisconsin stores |
+
+**8. Weeks that look like empty shelves explain little of the error.** Without them, error would be 31.1% instead of 33.2%, and the simple average would also improve, to 34.5%. But bias would be -4.2% instead of -2.1%. *So:* the forecast runs lower than it looks when products are on the shelf. Safety stock has to cover that.
+
+## What the misses are worth
+
+Total sales in these 12 weeks were $6,434,220.
+
+|  | 4-week average | Locked model | Locked model, low to high |
+| --- | --- | --- | --- |
+| Units short, at shelf price | $1,289,086 | $1,169,398 | no assumption needed |
+| Units over, at shelf price | $1,153,000 | $1,021,607 | no assumption needed |
+| Margin at risk from units short | $386,726 | $350,819 | $233,880 to $935,519 |
+| Holding units over for one more week | $3,880 | $3,438 | $2,358 to $4,126 |
+
+- **The model puts $35,906 less margin at risk than the 4-week average** over 12 weeks in 10 stores ($23,938 to $95,750 across the assumptions).
+- **Units short cost far more than units over** under these assumptions, so leaning low is the expensive side. Spoilage is not included, so units over are too cheap here for fresh food.
+- **These are not predicted losses.** They price the forecast miss itself. Safety stock would cover part of the units short. The stock simulation will test that.
+- Margin (30% of price, tested from 20% to 40%), the cost of a lost sale (1 to 2 times margin) and holding cost (25% a year, tested from 15% to 35%) are our placeholders, not data ([docs/assumptions.md](../docs/assumptions.md)).
+
+## Where to trust the forecast
+
+| Use it | Check it by hand |
+| --- | --- |
+| Weekly orders for fast sellers and for products with stable sales | Products just paused or brought back |
+| Weekly department and store totals, except CA_2 | CA_2, and the small FOODS_1 departments |
+| | 4-week department and store totals: compare with the 4-week average |
+| | Slow and falling products: treat the forecast as a low estimate |
+
 ## Read this before quoting the numbers
 
 - **These weeks were easier.** The model's product error fell from 37.4% in validation to 33.2%, but the 4-week average also fell, from 43.1% to 36.9%. Against that average, the model's error is 9.9% lower here and was 13.3% lower in validation. So the model did not improve.
 - 12 weeks in spring say nothing about Christmas or Thanksgiving.
 - The likely range is too wide, as it was in validation.
 - Sales are not demand. A product that was out of stock shows as zero.
-- Not done yet from Phase 11: the hand review of the 20 largest misses, errors turned into cost, and the notebook.
+- The hand review describes what sales did. The reasons are our reading, because M5 has no stock or range records.
 
-Every number comes from `outputs/metrics/final_test_*.csv`, made by [sql/06_final_test.sql](../sql/06_final_test.sql) and [sql/04_error_analysis.sql](../sql/04_error_analysis.sql). The product, department and store errors were recomputed from the raw daily file and agree.
+Every number comes from `outputs/metrics/final_test_*.csv`, made by [sql/06_final_test.sql](../sql/06_final_test.sql), [sql/07_final_test_follow_up.sql](../sql/07_final_test_follow_up.sql) and [sql/04_error_analysis.sql](../sql/04_error_analysis.sql). The product, department and store errors were recomputed from the raw daily file and agree.

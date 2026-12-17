@@ -64,3 +64,19 @@ def test_final_test_sql_matches_the_python_scores():
     assert sql.loc[("One product in one store", "all", "locked"), "wape"] == pytest.approx(everything)
     assert out["range"].set_index("segment").loc["all", "inside"] == pytest.approx(f["actual"].between(10, 30).mean())
     assert len(out["scorecard"]) == 2 + 4
+
+
+def test_follow_up_prices_and_empty_weeks_by_hand():
+    from demand_forecast import final_followup
+    f = pd.DataFrame({"item_id": ["a", "b"], "store_id": "S", "dept_id": "x", "velocity": ["high", "low"], "origin": 13, "horizon": 1, "week": 14,
+                      "actual": [10.0, 0.0], "locked": [6.0, 5.0], "average": [10.0, 0.0], "low": 0.0, "high": 20.0})
+    weekly = pd.DataFrame([{"item_id": i, "store_id": "S", "week": w, "units_sold": 5.0 if w < 14 else a, "sell_price": p}
+                           for i, a, p in (("a", 10.0, 2.0), ("b", 0.0, 4.0)) for w in range(1, 15)])
+    rates = pd.DataFrame([{"scenario": "base", "margin": 0.3, "lost_sale_multiple": 1.0, "holding_rate": 0.52}])
+    out = final_followup.analyse(f, weekly, rates)
+    c = out["cost"].set_index(["version", "speed"]).loc[("locked", "all")]
+    assert c["sales_value"] == 20 and c["short_at_price"] == 8 and c["over_at_price"] == 20      # 4 short at $2, 5 over at $4
+    assert c["margin_at_risk"] == pytest.approx(2.4) and c["holding_cost"] == pytest.approx(20 * 0.7 * 0.01)
+    e = out["without_empty"].set_index("version").loc["locked"]
+    assert e["look_empty"] == 1 and e["wape"] == pytest.approx(0.9) and e["wape_without"] == pytest.approx(0.4)
+    assert out["largest_misses"]["item_id"].tolist() == ["b", "a"]

@@ -7,6 +7,7 @@ import pandas as pd
 
 from . import report
 from .config import METRICS, REPORTS, md_table
+from .final_followup import BACK, BURST, EVERYWHERE, GONE, STATE
 
 NAMES = {"average": "4-week average", "locked": "Locked model", "matched": "With matching totals"}
 COLORS = {"average": report.GRAY, "locked": report.BLUE, "matched": report.ORANGE}
@@ -65,6 +66,20 @@ def main() -> None:
     sold, ca2 = t.loc[(PRODUCT, "all", "locked"), "units_sold"], shops.set_index("store_id").loc["CA_2"]
     behind = depts[depts["locked_wape"] >= depts["average_wape"]]
     inside = rng.loc[("all", "all"), "inside"]
+    cost = read("cost").set_index(["scenario", "speed", "version"])
+    empties = read("without_empty").set_index("version")
+    top = read("largest_misses").fillna({"where": ""})
+    money = "${:,.0f}".format
+    k = lambda s, v, c="margin_at_risk": cost.loc[(s, "all", v), c]
+    gain = {s: k(s, "average") - k(s, "locked") for s in ("low", "base", "high")}
+    costs = md_table(pd.DataFrame([{"": label, "4-week average": money(k("base", "average", c)), "Locked model": money(k("base", "locked", c)),
+                                    "Locked model, low to high": f"{money(k('low', 'locked', c))} to {money(k('high', 'locked', c))}" if assumed else "no assumption needed"}
+                                   for label, c, assumed in (("Units short, at shelf price", "short_at_price", False), ("Units over, at shelf price", "over_at_price", False),
+                                                             ("Margin at risk from units short", "margin_at_risk", True), ("Holding units over for one more week", "holding_cost", True))]))
+    reviewed = md_table(pd.DataFrame([{"Product": r.item_id, "Store": r.store_id, "Week": r.week, "Forecast": f"{r.forecast:,.0f}", "Sold": f"{r.actual:,.0f}",
+                                       "What happened": r.what_happened, "Where": r.where} for r in top.itertuples()]))
+    count = top["what_happened"].value_counts()
+    wide = top["where"].isin([EVERYWHERE, STATE]).sum()
     yes = lambda ok: "Yes" if ok else "**No**"
     targets = md_table(pd.DataFrame([
         {"Target": "Beat the 4-week average, one product in one store", "Result": f"{pct(w(PRODUCT, 'locked'))} against {pct(w(PRODUCT, 'average'))}", "Met?": yes(w(PRODUCT, "locked") < w(PRODUCT, "average"))},
@@ -83,6 +98,7 @@ def main() -> None:
 
 - **The locked model passed.** It beat the 4-week average for products, departments and stores, and for fast and slow sellers.
 - **Matching totals did not help.** It made department and store error slightly worse, in all 3 windows. The small gain in validation did not repeat.
+- **From now on we use the locked model alone.** Harshit decided this on 17 December, **after seeing the test**. The version chosen before the test was matching totals, so its results stay in every table here.
 
 {targets}
 
@@ -109,7 +125,7 @@ def main() -> None:
 - It was better in {int((depts["change"] < 0).sum())} of {len(depts)} departments and {int((shops["change"] < 0).sum())} of {len(shops)} stores.
 - In validation it went from {pct2(old[(DEPT, "forecast")])} to {pct2(old[(DEPT, "matched")])} for departments. Here it went from {pct2(w(DEPT, "locked"))} to {pct2(w(DEPT, "matched"))}.
 - Both differences are small and rest on a few windows. The fair reading is that there is no reliable gain, not that the method is harmful.
-- It was chosen before the test, so {pct(w(DEPT, "matched"))} and {pct(w(SHOP, "matched"))} are the official department and store results. Going back to the locked model alone would be a choice made after seeing the test, and must be described that way.
+- It was chosen before the test, so {pct(w(DEPT, "matched"))} and {pct(w(SHOP, "matched"))} are the department and store results of the version chosen in advance. The locked model's {pct(w(DEPT, "locked"))} and {pct(w(SHOP, "locked"))} belong to a version picked afterwards, so always say so when quoting them. The difference is small, and product results are not affected.
 
 ## Insights
 
@@ -133,15 +149,43 @@ def main() -> None:
 
 **6. Falling products are still forecast badly**, at {pct(seg.loc[("trend", "Falling"), "wape"])} error and {signed(seg.loc[("trend", "Falling"), "bias"])} bias, against {pct(seg.loc[("trend", "Stable"), "wape"])} for stable ones. Together they sold more than forecast. *So:* don't cut orders for them on the forecast alone.
 
+**7. Most of the largest misses were products stopping or returning.** We looked at the 20 largest by hand. In {count[BACK]} the product came back after weeks at or near zero, in {count[GONE]} it stopped selling for 2 weeks, and in {count[BURST]} sales jumped while it was on sale. In {wide} of the 20, the same thing happened in every store, or in every Wisconsin store, in the same weeks. That points to a decision or supply problem above store level, though M5 does not record the reason. *So:* ask buyers for a weekly list of products being paused and brought back, and overrule the forecast for those. Sales history alone gave little or no warning of them.
+
+![Four of the largest misses](figures/final_test_largest_misses.png)
+
+{reviewed}
+
+**8. Weeks that look like empty shelves explain little of the error.** Without them, error would be {pct(empties.loc["locked", "wape_without"])} instead of {pct(empties.loc["locked", "wape"])}, and the simple average would also improve, to {pct(empties.loc["average", "wape_without"])}. But bias would be {signed(empties.loc["locked", "bias_without"])} instead of {signed(empties.loc["locked", "bias"])}. *So:* the forecast runs lower than it looks when products are on the shelf. Safety stock has to cover that.
+
+## What the misses are worth
+
+Total sales in these 12 weeks were {money(cost.loc[("base", "all", "locked"), "sales_value"])}.
+
+{costs}
+
+- **The model puts {money(gain["base"])} less margin at risk than the 4-week average** over 12 weeks in 10 stores ({money(gain["low"])} to {money(gain["high"])} across the assumptions).
+- **Units short cost far more than units over** under these assumptions, so leaning low is the expensive side. Spoilage is not included, so units over are too cheap here for fresh food.
+- **These are not predicted losses.** They price the forecast miss itself. Safety stock would cover part of the units short. The stock simulation will test that.
+- Margin (30% of price, tested from 20% to 40%), the cost of a lost sale (1 to 2 times margin) and holding cost (25% a year, tested from 15% to 35%) are our placeholders, not data ([docs/assumptions.md](../docs/assumptions.md)).
+
+## Where to trust the forecast
+
+| Use it | Check it by hand |
+| --- | --- |
+| Weekly orders for fast sellers and for products with stable sales | Products just paused or brought back |
+| Weekly department and store totals, except CA_2 | CA_2, and the small FOODS_1 departments |
+| | 4-week department and store totals: compare with the 4-week average |
+| | Slow and falling products: treat the forecast as a low estimate |
+
 ## Read this before quoting the numbers
 
 - **These weeks were easier.** The model's product error fell from 37.4% in validation to {pct(w(PRODUCT, "locked"))}, but the 4-week average also fell, from 43.1% to {pct(w(PRODUCT, "average"))}. Against that average, the model's error is {pct(1 - w(PRODUCT, "locked") / w(PRODUCT, "average"))} lower here and was 13.3% lower in validation. So the model did not improve.
 - 12 weeks in spring say nothing about Christmas or Thanksgiving.
 - The likely range is too wide, as it was in validation.
 - Sales are not demand. A product that was out of stock shows as zero.
-- Not done yet from Phase 11: the hand review of the 20 largest misses, errors turned into cost, and the notebook.
+- The hand review describes what sales did. The reasons are our reading, because M5 has no stock or range records.
 
-Every number comes from `outputs/metrics/final_test_*.csv`, made by [sql/06_final_test.sql](../sql/06_final_test.sql) and [sql/04_error_analysis.sql](../sql/04_error_analysis.sql). The product, department and store errors were recomputed from the raw daily file and agree.
+Every number comes from `outputs/metrics/final_test_*.csv`, made by [sql/06_final_test.sql](../sql/06_final_test.sql), [sql/07_final_test_follow_up.sql](../sql/07_final_test_follow_up.sql) and [sql/04_error_analysis.sql](../sql/04_error_analysis.sql). The product, department and store errors were recomputed from the raw daily file and agree.
 """, encoding="utf-8")
 
 

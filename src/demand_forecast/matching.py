@@ -2,6 +2,7 @@
 
 Merged on 17 December 2026 from the branch addon-empty-shelves-and-matching-totals, weighted least squares version only.
 The frozen model is not changed. This step runs after it.
+NOT IN USE: dropped on 17 December 2026, after the final test showed no gain. Kept so that the test can be repeated.
 
 python -m demand_forecast.matching    repeat the validation test and save the results
 """

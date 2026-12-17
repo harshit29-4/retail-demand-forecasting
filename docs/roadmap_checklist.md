@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (119 of 168). Some will be deepened later.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (121 of 168). Some will be deepened later.
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -214,7 +214,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Compare errors by store:** 10 stores and 3 states
 - [x] **Analyze underforecasting:** Units short, by segment
 - [x] **Analyze overforecasting:** Units in excess, by segment
-- [ ] **Inspect extreme misses:** Review the 20 largest by hand
+- [x] **Inspect extreme misses:** Review the 20 largest by hand
 
 ### Business Metrics
 
@@ -262,7 +262,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [ ] **Show forecast intervals:** 80% band
 - [ ] **Highlight promotion periods:** Price-change and event weeks in M5, promotions in the companion data
 - [ ] **Display error by segment:** Department, store, demand type
-- [ ] **Compare baseline and candidate:** WAPE side by side
+- [x] **Compare baseline and candidate:** WAPE side by side
 - [ ] **Annotate unusual demand events:** Holidays and possible stockouts
 
 ## Phase 14: Reproducibility
