@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from demand_forecast import calibrate as c
+from demand_forecast.config import RAW
 
 
 def make(n=3000, seed=1, low=0.8):
@@ -54,6 +55,7 @@ def test_pinball_loss_by_hand():
     assert c.range_score(t, ["g"])["pinball"].iloc[0] == pytest.approx((0.6 + 1 + 0.2) / 3 / 10)
 
 
+@pytest.mark.skipif(not (RAW / "m5" / "calendar.csv").exists(), reason="run download.py first")
 def test_final_forecast_uses_the_frozen_settings_and_ignores_the_future(monkeypatch):
     from demand_forecast import final, train
     from test_leakage import make_weekly
