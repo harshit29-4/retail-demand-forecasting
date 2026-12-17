@@ -38,18 +38,22 @@ def baseline_chart(overall: pd.DataFrame, name: str, stores: str):
 
 
 def forecast_chart(results: pd.DataFrame, model: str, weeks: pd.Series, examples: list, name: str):
+    """Single products are shown as an index (average week = 100), because the M5 data may not be passed on."""
     r = results[results["model"] == model]
     panels = [("All food products", r)] + [
         (f"{i} ({kind} seller)", r[(r["item_id"] == i) & (r["store_id"] == s)]) for i, s, kind in examples]
     fig, axes = plt.subplots(2, 2, figsize=(10, 6))
     for ax, (title, d) in zip(axes.flat, panels):
         t = d.groupby("week")[["actual", "forecast"]].sum()
+        single = ax is not axes.flat[0]
+        if single:
+            t *= 100 / (t["actual"].mean() or 1)
         x = weeks.loc[t.index]
         ax.plot(x, t["actual"], color=INK, lw=2, label="Actual")
         ax.plot(x, t["forecast"], color=BLUE, lw=2, label=f"Forecast ({model})")
         ax.set_ylim(0, max(t.max().max() * 1.15, 1))
-        ax.set_title(title, fontsize=10)
-        ax.set_ylabel("Units per week")
+        ax.set_title(title if t["actual"].any() else f"{title}, no sales", fontsize=10)
+        ax.set_ylabel("Index, average week = 100" if single else "Units per week")
         ax.yaxis.grid(True, color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.xaxis.set_major_locator(matplotlib.dates.MonthLocator())

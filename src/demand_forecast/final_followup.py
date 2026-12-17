@@ -54,15 +54,17 @@ def analyse(forecasts: pd.DataFrame, weekly: pd.DataFrame, assumed: pd.DataFrame
 
 
 def misses_chart(f: pd.DataFrame, weekly: pd.DataFrame) -> None:
+    """Shown as an index (average week shown = 100), because the M5 data may not be passed on."""
     panels = [("FOODS_2_360", "WI_2", "Came back in every store"), ("FOODS_3_120", "CA_3", "Gone from every store for 2 weeks"),
               ("FOODS_3_382", "CA_3", "Jumped in one store only"), ("FOODS_3_498", "WI_2", "Stops and starts all the time")]
     fig, axes = plt.subplots(2, 2, figsize=(10, 6), sharex=True)
     for ax, (item, store, title) in zip(axes.flat, panels):
         line = lambda d: d[(d["item_id"] == item) & (d["store_id"] == store)].sort_values("week")
         w, p = line(weekly[weekly["week"] >= 248]), line(f)
-        ax.fill_between(p["week"], p["low"], p["high"], color=report.BLUE, alpha=0.15, lw=0, label="Likely range")
-        ax.plot(w["week"], w["units_sold"], color=report.INK, lw=2, label="Sold")
-        ax.plot(p["week"], p["locked"], color=report.BLUE, lw=2, label="Forecast")
+        k = 100 / w["units_sold"].mean()
+        ax.fill_between(p["week"], k * p["low"], k * p["high"], color=report.BLUE, alpha=0.15, lw=0, label="Likely range")
+        ax.plot(w["week"], k * w["units_sold"], color=report.INK, lw=2, label="Sold")
+        ax.plot(p["week"], k * p["locked"], color=report.BLUE, lw=2, label="Forecast")
         ax.axvline(265.5, color=report.MUTED, lw=1, ls="--")
         ax.set_title(f"{title}\n{item}, {store}", fontsize=10)
         ax.set_ylim(0)
@@ -71,7 +73,7 @@ def misses_chart(f: pd.DataFrame, weekly: pd.DataFrame) -> None:
     for ax in axes[1]:
         ax.set_xlabel("Week. The final test starts at the dashed line")
     for ax in axes[:, 0]:
-        ax.set_ylabel("Units per week")
+        ax.set_ylabel("Index, average week = 100")
     axes.flat[0].legend(loc="upper left", fontsize=9)
     report._save(fig, "final_test_largest_misses.png")
 
