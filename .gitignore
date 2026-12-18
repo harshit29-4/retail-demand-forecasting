@@ -18,6 +18,7 @@ outputs/metrics/kpi_forecast_examples.csv
 dashboard/index.html
 
 # Only on this PC
+PLAN.md
 HANDOFF.md
 addon/
 backups/

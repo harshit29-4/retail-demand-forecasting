@@ -1,6 +1,6 @@
 # Research findings
 
-16 December 2026. This is the evidence behind version 2 of [PLAN.md](../PLAN.md). Trial numbers come from quick test scripts on the real M5 food data. They are a guide, not project results. The model and simulation trials did not use the final test weeks (266 to 277).
+16 December 2026. This is the evidence behind version 2 of the project plan. Trial numbers come from quick test scripts on the real M5 food data. They are a guide, not project results. The model and simulation trials did not use the final test weeks (266 to 277).
 
 ## 1. Is M5 the right main dataset?
 

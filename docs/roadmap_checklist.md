@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (168 of 168).
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match the project plan. Ticked topics have a working first version (168 of 168).
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -154,7 +154,7 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 - [x] **Select forecast horizon:** 1 to 4 weeks, each scored separately
 - [x] **Set forecast origin dates:** Weeks 241 to 261 for validation, 265 to 273 for test
 - [x] **Define product-store unit:** item_id and store_id
-- [x] **Prevent future information leakage:** Five rules in PLAN.md and `tests/test_leakage.py`
+- [x] **Prevent future information leakage:** Five written rules and `tests/test_leakage.py`
 
 ### Validation Strategy
 

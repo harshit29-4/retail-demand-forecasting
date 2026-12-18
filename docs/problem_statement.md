@@ -29,4 +29,4 @@ This project forecasts weekly unit sales for each food product in each store, 1 
 
 ## What success looks like
 
-The targets are in section 3 of [PLAN.md](../PLAN.md). In short: beat the best simple forecast, keep total bias within 5%, and show the effect on stock and missed demand.
+Beat the best simple forecast, keep total bias within 5%, and show the effect on stock and missed demand.

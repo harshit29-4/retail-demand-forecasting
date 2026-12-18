@@ -118,7 +118,7 @@ This runs all 24 steps, from the raw files to the reports, the app data and the 
 | `docs/` | Data sources, assumptions, KPI definitions, test rules |
 | `tests/` | Automated tests |
 
-[PLAN.md](PLAN.md) has the full plan. It follows the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0), and the [checklist](docs/roadmap_checklist.md) shows how each topic is covered.
+The project follows the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0), and the [checklist](docs/roadmap_checklist.md) shows how each topic is covered.
 
 ## Data and licence
 

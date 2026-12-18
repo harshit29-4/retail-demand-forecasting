@@ -48,8 +48,8 @@ M5 has no stock or cost records. These come from the Phase 12 simulation, and th
 | Check | Limit | Where the limit comes from |
 |---|---|---|
 | Units falling | More than 5% down on last year | Our choice |
-| Forecast error | Above 10% | The target for department totals in PLAN.md |
-| Forecast bias | More than 5% too high or too low | The bias target in PLAN.md |
+| Forecast error | Above 10% | The target for department totals in the project plan |
+| Forecast bias | More than 5% too high or too low | The bias target in the project plan |
 | Often short | Demand met more than 0.5 points below all food, at a 95% target | Our choice |
 
 The limits were written down before the table was first seen, and were not changed. Departments are sorted by the number of limits passed, then by margin lost.
