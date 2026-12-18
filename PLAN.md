@@ -322,7 +322,7 @@ If the project needs to be cut short, M3 plus a short report is already a comple
 
 ## 7. Next step
 
-All 14 phases are done. The clean rebuild on 18 December reproduced the results, and the release is tagged v1.0. What is left is to put the project on GitHub and host the dashboard.
+All 14 phases are done. The clean rebuild on 18 December reproduced the results, and the release is tagged v1.0. The project is on [GitHub](https://github.com/harshit29-4/retail-demand-forecasting) and the [dashboard is live](https://walmart-demand-forecasts.streamlit.app/).
 
 ## 8. What changed from version 1
 
