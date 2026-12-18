@@ -99,11 +99,11 @@ Needs Python 3.13. The first run downloads the two datasets.
 python -m venv .venv
 .venv\Scripts\activate            # Windows. On Mac or Linux: source .venv/bin/activate
 pip install -r requirements.txt
-python run_pipeline.py --all-stores
-python -m pytest
+$env:PYTHONPATH = "src"           # Windows PowerShell. On Mac or Linux: export PYTHONPATH=src
+python -m demand_forecast.rebuild
 ```
 
-This rebuilds the database, the weekly dataset and the simple forecasts. The model, the stock simulation and the KPIs are separate steps in `src/demand_forecast/`. Tests that need the raw data are skipped if it is missing. [requirements.lock.txt](requirements.lock.txt) has the exact versions used on Windows.
+This runs all 24 steps, from the raw files to the reports, the app data and the tests, and then compares every result with the published one. It takes about 6 hours, mostly to train the model at 10 points in time, and can be started again where it stopped. On 18 December a run in a new folder and a new environment gave the same results. `python run_pipeline.py --all-stores` runs only the first part: the database, the weekly dataset and the simple forecasts. Tests that need the raw data are skipped if it is missing. [requirements.lock.txt](requirements.lock.txt) has the exact versions used on Windows.
 
 | Folder | Contents |
 |---|---|

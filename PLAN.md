@@ -322,10 +322,7 @@ If the project needs to be cut short, M3 plus a short report is already a comple
 
 ## 7. Next step
 
-Phases 0 to 13 are done, and the Streamlit dashboard is built. What is left:
-
-1. The clean rebuild of Phase 14: run everything from a fresh copy, confirm that the numbers match the reports, and tag the version.
-2. Put the project on GitHub and host the dashboard.
+All 14 phases are done. The clean rebuild on 18 December reproduced the results, and the release is tagged v1.0. What is left is to put the project on GitHub and host the dashboard.
 
 ## 8. What changed from version 1
 

@@ -1,6 +1,6 @@
 # Roadmap checklist
 
-All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (163 of 168). The other 5 belong to the final clean rebuild.
+All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/roadmap/data-analyst-project?fl=0) roadmap, with how this project covers each one. Phase numbers match [PLAN.md](../PLAN.md). Ticked topics have a working first version (168 of 168).
 
 - *(adapted)*: the dataset has no direct field, so we derive or narrow it (10 topics).
 - *(simulated or assumed)*: the result depends on assumptions in [assumptions.md](assumptions.md) (14 topics).
@@ -279,8 +279,8 @@ All 168 topics from the roadmap.sh [Data Analyst Project](https://roadmap.sh/ai/
 ### Quality Assurance
 
 - [x] **Add transformation tests:** Totals, unique keys and leakage
-- [ ] **Validate forecast output ranges:** No negative, missing or extreme values
-- [ ] **Re-run the full workflow:** One command
-- [ ] **Check results from a clean setup:** New folder and new environment
-- [ ] **Review chart labels and units:** Checklist before the report is final
-- [ ] **Archive final project artifacts:** Tagged version with model, metrics and report
+- [x] **Validate forecast output ranges:** No negative, missing or extreme values. The forecast steps stop if one is missing or negative
+- [x] **Re-run the full workflow:** One command, `python -m demand_forecast.rebuild`
+- [x] **Check results from a clean setup:** New folder and new environment on 18 December. 104 result files matched, 2 differed only in row order or by $1 of rounding
+- [x] **Review chart labels and units:** All 34 report charts checked on 18 December. Single products are shown as an index
+- [x] **Archive final project artifacts:** Tagged version v1.0 with model settings, metrics and reports
