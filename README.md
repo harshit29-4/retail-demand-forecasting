@@ -2,6 +2,8 @@
 
 **How much should 10 Walmart stores order each week, and where should managers look first?** A data analyst project that goes from 5 years of daily sales to an ordering recommendation, with SQL, Python and a Streamlit dashboard.
 
+**[Open the live dashboard](https://walmart-demand-forecasts.streamlit.app/)**. It sleeps after 12 hours without visitors, so the first visit may take a minute to wake it.
+
 ![The Overview page of the dashboard](docs/images/dashboard.png)
 
 **Contents:** [Answer](#the-answer) · [Key findings](#key-findings) · [Dashboard](#the-dashboard) · [How it works](#how-it-works) · [How it was made](#how-it-was-made) · [Limits](#what-to-keep-in-mind) · [Run it yourself](#run-the-full-pipeline) · [Data and licence](#data-and-licence)
